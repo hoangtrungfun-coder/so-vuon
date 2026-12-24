@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import {
   getSeasons,
   getTx,
@@ -62,7 +62,22 @@ export default function FarmHome() {
       </Group>
 
       {data.list.length > 0 && (
-        <Text style={{ fontSize: 18, fontWeight: "700" }}>Gần đây</Text>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}>
+          <Text style={{ fontSize: 18, fontWeight: "700", color: C.ink }}>
+            Gần đây
+          </Text>
+          <Btn
+            link
+            color={C.thu}
+            label="Xem tất cả"
+            onPress={() => router.push(`${base}/history`)}
+          />
+        </View>
       )}
       {data.list.slice(0, 5).map((t) => (
         <Row

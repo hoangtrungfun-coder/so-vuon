@@ -120,7 +120,7 @@ export default function Pick() {
       })}
       {name === null ? (
         <Btn
-          color={C.thu}
+          add
           label={`＋ Tạo khoản ${word} mới`}
           onPress={() => setName("")}
         />
@@ -132,7 +132,7 @@ export default function Pick() {
             onChangeText={setName}
             autoFocus
           />
-          <Btn label="Tạo và chọn" color={C.coffee} onPress={create} />
+          <Btn label="Tạo và chọn" color={C.green} onPress={create} />
         </>
       )}
     </Screen>

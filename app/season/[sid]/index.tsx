@@ -79,7 +79,7 @@ export default function Farms() {
       ))}
 
       {name === null ? (
-        <Btn color={C.thu} label="＋ Thêm vườn" onPress={() => setName("")} />
+        <Btn add label="＋ Thêm vườn" onPress={() => setName("")} />
       ) : (
         <>
           <Field
@@ -88,7 +88,7 @@ export default function Farms() {
             onChangeText={setName}
             autoFocus
           />
-          <Btn label="Lưu vườn" color={C.coffee} onPress={addFarm} />
+          <Btn label="Lưu vườn" color={C.green} onPress={addFarm} />
           <Btn label="Hủy" onPress={() => setName(null)} />
         </>
       )}
@@ -114,7 +114,7 @@ export default function Farms() {
           )}
           <Btn
             label={edit.ending ? "Xác nhận kết thúc" : "Lưu ngày"}
-            color={C.coffee}
+            color={C.green}
             onPress={saveDates}
           />
           <Btn label="Hủy" onPress={() => setEdit(null)} />

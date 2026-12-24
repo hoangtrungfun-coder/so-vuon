@@ -64,6 +64,7 @@ export function Btn({
   small,
   danger,
   link,
+  add,
 }: {
   label: string;
   onPress: () => void;
@@ -72,6 +73,8 @@ export function Btn({
   small?: boolean;
   danger?: boolean;
   link?: boolean;
+  /** Nút tạo mới: viền xanh lá nét đứt */
+  add?: boolean;
 }) {
   return (
     <Pressable
@@ -87,6 +90,7 @@ export function Btn({
             borderColor: color,
           },
         link && s.btnLink,
+        add && s.btnAdd,
         pressed && { opacity: 0.7 },
       ]}>
       <Text
@@ -96,6 +100,7 @@ export function Btn({
           !link && color && { color: "#fff" },
           link && s.btnLinkText,
           link && color && { color },
+          add && { color: C.green },
           danger && { color: C.chi },
         ]}>
         {label}
@@ -271,6 +276,7 @@ const s = StyleSheet.create({
     color: C.ink,
     textAlign: "center",
   },
+  btnAdd: { borderStyle: "dashed", borderColor: C.green },
   btnLink: {
     minHeight: 44,
     alignSelf: "flex-start",

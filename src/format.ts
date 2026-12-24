@@ -14,8 +14,12 @@ export const parse = (s: string) =>
 
 export const showDate = (s: string) => {
   const [day, time] = s.split("T");
-  const [, month, date] = day.split("-");
-  const d = `${date}-${month}`;
+  const [year, month, date] = day.split("-");
+  // Chỉ hiện năm khi khác năm hiện tại
+  const d =
+    year === String(new Date().getFullYear())
+      ? `${date}-${month}`
+      : `${date}-${month}-${year}`;
 
   return time ? `${time}, ${d}` : d;
 };

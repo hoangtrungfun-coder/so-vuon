@@ -30,7 +30,7 @@ export default function Worker() {
   return (
     <Screen title="Chọn công" sub="Trả công cho ai?">
       {name === null ? (
-        <Btn label="＋ Thêm công mới" onPress={() => setName("")} />
+        <Btn add label="＋ Thêm công mới" onPress={() => setName("")} />
       ) : (
         <>
           <Field
@@ -39,7 +39,7 @@ export default function Worker() {
             onChangeText={setName}
             autoFocus
           />
-          <Btn label="Thêm và chọn" color={C.coffee} onPress={create} />
+          <Btn label="Thêm và chọn" color={C.green} onPress={create} />
         </>
       )}
       <Field label="Tìm tên" value={search} onChangeText={setSearch} />

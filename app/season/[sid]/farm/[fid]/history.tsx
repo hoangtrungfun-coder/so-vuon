@@ -25,6 +25,7 @@ export default function History() {
           t.category,
           t.employee,
           t.note,
+          t.occurred_at,
           showDate(t.occurred_at),
           showDate(t.occurred_at).replace(/-/g, "/"),
         ].join(" "),

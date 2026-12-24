@@ -18,7 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { money, parse, showDate, showWhen, toDay, toMinute } from "./format";
 
 export const C = {
-  coffee: "#A67C5B",
+  coffee: "#7A5236",
   green: "#2F5D3A",
   chi: "#9A3B1F",
   thu: "#1F5F8B",
@@ -100,7 +100,7 @@ export function Btn({
           !link && color && { color: "#fff" },
           link && s.btnLinkText,
           link && color && { color },
-          add && { color: C.green },
+          add && { color: C.coffee },
           danger && { color: C.chi },
         ]}>
         {label}
@@ -249,6 +249,31 @@ export function DateField({
   );
 }
 
+/** Huỷ (chữ xám) bên trái, xác nhận (xanh lá) bên phải */
+export function Actions({
+  label,
+  onConfirm,
+  onCancel,
+}: {
+  label: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <View style={{ flexDirection: "row", gap: 12 }}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onCancel}
+        style={({ pressed }) => [s.cancel, pressed && { opacity: 0.6 }]}>
+        <Text style={[s.btnText, { color: C.soft }]}>Huỷ</Text>
+      </Pressable>
+      <View style={{ flex: 1 }}>
+        <Btn label={label} color={C.coffee} onPress={onConfirm} />
+      </View>
+    </View>
+  );
+}
+
 export const confirm = (title: string, message: string, ok: () => void) =>
   Alert.alert(title, message, [
     { text: "Không", style: "cancel" },
@@ -270,13 +295,19 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
+  cancel: {
+    flex: 1,
+    minHeight: 60,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   btnText: {
     fontSize: 19,
     fontWeight: "600",
     color: C.ink,
     textAlign: "center",
   },
-  btnAdd: { borderStyle: "dashed", borderColor: C.green },
+  btnAdd: { borderStyle: "dashed", borderColor: C.coffee },
   btnLink: {
     minHeight: 44,
     alignSelf: "flex-start",

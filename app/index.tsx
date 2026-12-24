@@ -1,10 +1,10 @@
-import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
-import { checkSeasonDates, getSeasons, useQuery } from '../src/db';
-import { today } from '../src/format';
-import { Btn, C, DateField, Screen } from '../src/ui';
+import { router } from "expo-router";
+import { useSQLiteContext } from "expo-sqlite";
+import { useEffect, useState } from "react";
+import { Alert } from "react-native";
+import { checkSeasonDates, getSeasons, useQuery } from "../src/db";
+import { today } from "../src/format";
+import { Actions, Btn, C, DateField, Screen } from "../src/ui";
 
 let booted = false;
 
@@ -28,8 +28,11 @@ export default function Seasons() {
 
   async function begin() {
     const error = await checkSeasonDates(db, start!, null);
-    if (error) return Alert.alert('Chưa bắt đầu được', error);
-    const r = await db.runAsync('INSERT INTO seasons (start_date) VALUES (?)', start!);
+    if (error) return Alert.alert("Chưa bắt đầu được", error);
+    const r = await db.runAsync(
+      "INSERT INTO seasons (start_date) VALUES (?)",
+      start!,
+    );
     setStart(null);
     reload();
     router.push(`/season/${r.lastInsertRowId}`);
@@ -38,18 +41,35 @@ export default function Seasons() {
   if (!seasons) return null;
   return (
     <Screen title="Sổ Vườn Cà Phê" back={false}>
-      {!open && (start === null
-        ? <Btn label={`＋ Bắt đầu mùa vụ ${new Date().getFullYear()}`} color={C.green} big onPress={() => setStart(today())} />
-        : <>
+      {!open &&
+        (start === null ? (
+          <Btn
+            label={`＋ Bắt đầu mùa vụ ${new Date().getFullYear()}`}
+            color={C.green}
+            big
+            onPress={() => setStart(today())}
+          />
+        ) : (
+          <>
             <DateField label="Ngày bắt đầu" value={start} onChange={setStart} />
-            <Btn label="Xác nhận bắt đầu" color={C.green} big onPress={begin} />
-            <Btn label="Hủy" onPress={() => setStart(null)} />
-          </>)}
+            <Actions
+              label="Xác nhận bắt đầu"
+              onConfirm={begin}
+              onCancel={() => setStart(null)}
+            />
+          </>
+        ))}
       {(all ? seasons : seasons.slice(0, 5)).map((s) => (
-        <Btn key={s.id} label={s.end_date ? s.name : `${s.name} (đang diễn ra)`} onPress={() => router.push(`/season/${s.id}`)} />
+        <Btn
+          key={s.id}
+          label={s.end_date ? s.name : `${s.name} (đang diễn ra)`}
+          onPress={() => router.push(`/season/${s.id}`)}
+        />
       ))}
-      {!all && seasons.length > 5 && <Btn label="Xem mùa cũ hơn" onPress={() => setAll(true)} />}
-      <Btn label="Cài đặt" onPress={() => router.push('/settings')} />
+      {!all && seasons.length > 5 && (
+        <Btn label="Xem mùa cũ hơn" onPress={() => setAll(true)} />
+      )}
+      <Btn label="Cài đặt" onPress={() => router.push("/settings")} />
     </Screen>
   );
 }

@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { Category, useIds, useQuery } from "../../../../../src/db";
-import { Btn, C, Field, Screen } from "../../../../../src/ui";
+import { Actions, Btn, C, Field, Screen } from "../../../../../src/ui";
 
 /** Trượt sang trái để lộ nút Xóa */
 function SwipeRow({
@@ -132,7 +132,11 @@ export default function Pick() {
             onChangeText={setName}
             autoFocus
           />
-          <Btn label="Tạo và chọn" color={C.green} onPress={create} />
+          <Actions
+            label="Tạo và chọn"
+            onConfirm={create}
+            onCancel={() => setName(null)}
+          />
         </>
       )}
     </Screen>

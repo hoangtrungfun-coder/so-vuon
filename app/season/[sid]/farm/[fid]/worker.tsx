@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import { Employee, useIds, useQuery } from "../../../../../src/db";
 import { plain } from "../../../../../src/format";
-import { Btn, C, Field, Screen } from "../../../../../src/ui";
+import { Actions, Btn, C, Field, Screen } from "../../../../../src/ui";
 
 export default function Worker() {
   const db = useSQLiteContext();
@@ -39,7 +39,11 @@ export default function Worker() {
             onChangeText={setName}
             autoFocus
           />
-          <Btn label="Thêm và chọn" color={C.green} onPress={create} />
+          <Actions
+            label="Thêm và chọn"
+            onConfirm={create}
+            onCancel={() => setName(null)}
+          />
         </>
       )}
       <Field label="Tìm tên" value={search} onChangeText={setSearch} />

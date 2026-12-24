@@ -10,7 +10,15 @@ import {
   useQuery,
 } from "../../../src/db";
 import { today } from "../../../src/format";
-import { Btn, C, confirm, DateField, Field, Screen } from "../../../src/ui";
+import {
+  Actions,
+  Btn,
+  C,
+  confirm,
+  DateField,
+  Field,
+  Screen,
+} from "../../../src/ui";
 
 export default function Farms() {
   const db = useSQLiteContext();
@@ -88,8 +96,11 @@ export default function Farms() {
             onChangeText={setName}
             autoFocus
           />
-          <Btn label="Lưu vườn" color={C.green} onPress={addFarm} />
-          <Btn label="Hủy" onPress={() => setName(null)} />
+          <Actions
+            label="Lưu vườn"
+            onConfirm={addFarm}
+            onCancel={() => setName(null)}
+          />
         </>
       )}
 
@@ -112,12 +123,11 @@ export default function Farms() {
               onChange={(end) => setEdit({ ...edit, end })}
             />
           )}
-          <Btn
+          <Actions
             label={edit.ending ? "Xác nhận kết thúc" : "Lưu ngày"}
-            color={C.green}
-            onPress={saveDates}
+            onConfirm={saveDates}
+            onCancel={() => setEdit(null)}
           />
-          <Btn label="Hủy" onPress={() => setEdit(null)} />
         </>
       ) : (
         <>

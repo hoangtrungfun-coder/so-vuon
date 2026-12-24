@@ -1,0 +1,145 @@
+import { router } from "expo-router";
+import { useSQLiteContext } from "expo-sqlite";
+import { useRef, useState } from "react";
+import { Alert, View } from "react-native";
+import {
+  Category,
+  getSeasons,
+  getTx,
+  saveTx,
+  useIds,
+  useQuery,
+} from "../../../../../src/db";
+import { money, today, toMinute } from "../../../../../src/format";
+import {
+  Btn,
+  C,
+  confirm,
+  DateField,
+  Field,
+  Screen,
+} from "../../../../../src/ui";
+
+const QUICK = [500000, 1000000, 1500000, 2000000, 3000000, 5000000];
+
+export default function Entry() {
+  const db = useSQLiteContext();
+  const { sid, fid, cat, worker, tx } = useIds();
+  const [amount, setAmount] = useState<string>();
+  const [note, setNote] = useState<string>();
+  const [at, setAt] = useState<string>();
+  const saving = useRef(false);
+  const [data] = useQuery(
+    async (d) => {
+      const old = tx
+        ? (await getTx(d, sid, fid)).find((t) => t.id === tx)
+        : undefined;
+      const workerId = old ? old.employee_id : (worker ?? null);
+      return {
+        old,
+        workerId,
+        season: (await getSeasons(d)).find((s) => s.id === sid)!,
+        category: (await d.getFirstAsync<Category>(
+          "SELECT * FROM categories WHERE id=?",
+          old?.category_id ?? cat ?? 0,
+        ))!,
+        worker: await d.getFirstAsync<{ name: string }>(
+          "SELECT name FROM employees WHERE id=?",
+          workerId,
+        ),
+      };
+    },
+    [sid, fid, cat, worker, tx],
+  );
+  if (!data?.category) return null;
+
+  const { old, season, category } = data;
+  // Mùa đang mở: mặc định bây giờ. Mùa đã kết thúc: ngày kết thúc.
+  const when =
+    at ??
+    old?.occurred_at ??
+    (season.end_date ? `${season.end_date}T12:00` : toMinute(new Date()));
+  const value = amount ?? String(old?.amount ?? "");
+  const memo = note ?? old?.note ?? "";
+  const color = category.type === "income" ? C.thu : C.chi;
+
+  async function save() {
+    const n = Number(value);
+    if (!Number.isSafeInteger(n) || n <= 0)
+      return Alert.alert("Nhập số tiền lớn hơn 0");
+    const day = when.slice(0, 10);
+    if (day < season.start_date || day > (season.end_date ?? today())) {
+      return Alert.alert(
+        "Ngày không hợp lệ",
+        "Ngày phải nằm trong thời gian của mùa vụ.",
+      );
+    }
+    if (saving.current) return; // chống bấm Lưu hai lần
+    saving.current = true;
+    try {
+      await saveTx(db, {
+        id: tx,
+        seasonId: sid,
+        farmId: fid,
+        categoryId: category.id,
+        employeeId: data!.workerId,
+        amount: n,
+        at: when,
+        note: memo,
+      });
+      router.dismissTo(`/season/${sid}/farm/${fid}`);
+    } catch (e) {
+      saving.current = false;
+      Alert.alert("Chưa lưu được", String(e));
+    }
+  }
+
+  const remove = () =>
+    confirm("Xóa khoản này?", money(old!.amount), async () => {
+      await db.runAsync("DELETE FROM transactions WHERE id=?", old!.id);
+      router.back();
+    });
+
+  return (
+    <Screen title={category.name} sub={data.worker?.name ?? season.name}>
+      {!!category.is_labor && (
+        <View
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            rowGap: 10,
+          }}>
+          {QUICK.map((q) => (
+            <View key={q} style={{ width: "48.5%" }}>
+              <Btn
+                label={money(q)}
+                color={value === String(q) ? C.green : undefined}
+                onPress={() => setAmount(String(q))}
+              />
+            </View>
+          ))}
+        </View>
+      )}
+      <Field
+        label="Số tiền (đồng)"
+        value={value ? money(Number(value)).slice(0, -1) : ""}
+        keyboardType="number-pad"
+        onChangeText={(v) => setAmount(v.replace(/\D/g, "").slice(0, 12))}
+      />
+      <Field
+        label="Ghi chú (không bắt buộc)"
+        value={memo}
+        onChangeText={setNote}
+      />
+      <DateField label="Ngày giờ" value={when} onChange={setAt} withTime />
+      <Btn
+        label={category.type === "income" ? "Lưu khoản thu" : "Lưu khoản chi"}
+        color={color}
+        big
+        onPress={save}
+      />
+      {!!old && <Btn label="Xóa khoản này" danger onPress={remove} />}
+    </Screen>
+  );
+}

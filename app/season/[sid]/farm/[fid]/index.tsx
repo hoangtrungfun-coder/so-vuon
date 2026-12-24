@@ -1,0 +1,74 @@
+import { router } from "expo-router";
+import { Text } from "react-native";
+import {
+  getSeasons,
+  getTx,
+  setSetting,
+  totals,
+  useIds,
+  useQuery,
+} from "../../../../../src/db";
+import { Btn, C, Row, Screen } from "../../../../../src/ui";
+
+export default function FarmHome() {
+  const { sid, fid } = useIds();
+  const [data] = useQuery(
+    async (d) => {
+      const season = (await getSeasons(d)).find((s) => s.id === sid);
+      // Chỉ nhớ vườn của mùa đang mở
+      if (season && !season.end_date)
+        await setSetting(d, "last_farm_id", String(fid));
+      return {
+        season,
+        farm: await d.getFirstAsync<{ name: string }>(
+          "SELECT name FROM farms WHERE id=?",
+          fid,
+        ),
+        list: await getTx(d, sid, fid),
+      };
+    },
+    [sid, fid],
+  );
+  if (!data) return null;
+  const sum = totals(data.list);
+  const base = `/season/${sid}/farm/${fid}` as const;
+  return (
+    <Screen title={data.farm?.name ?? ""} sub={data.season?.name}>
+      <Btn
+        label="－ Chi"
+        color={C.chi}
+        big
+        onPress={() => router.push(`${base}/pick?type=expense`)}
+      />
+      <Btn
+        label="＋ Thu"
+        color={C.thu}
+        big
+        onPress={() => router.push(`${base}/pick?type=income`)}
+      />
+      <Btn
+        label="Báo cáo vườn"
+        onPress={() => router.push(`/season/${sid}/report?farm=${fid}`)}
+      />
+      <Btn
+        label="Lịch sử thu chi"
+        onPress={() => router.push(`${base}/history`)}
+      />
+      <Row label="Đã thu" amount={sum.income} color={C.thu} />
+      <Row label="Đã chi" amount={sum.expense} color={C.chi} />
+      {data.list.length > 0 && (
+        <Text style={{ fontSize: 18, fontWeight: "700" }}>Gần đây</Text>
+      )}
+      {data.list.slice(0, 5).map((t) => (
+        <Row
+          key={t.id}
+          label={[t.category, t.employee].filter(Boolean).join(": ")}
+          at={t.occurred_at}
+          amount={t.amount}
+          color={t.type === "income" ? C.thu : C.chi}
+          onPress={() => router.push(`${base}/entry?tx=${t.id}`)}
+        />
+      ))}
+    </Screen>
+  );
+}

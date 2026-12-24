@@ -1,0 +1,297 @@
+import DateTimePicker, {
+  DateTimePickerAndroid,
+} from "@react-native-community/datetimepicker";
+import { router } from "expo-router";
+import { ReactNode } from "react";
+import {
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { money, parse, showDate, showWhen, toDay, toMinute } from "./format";
+
+export const C = {
+  green: "#2F5D3A",
+  chi: "#9A3B1F",
+  thu: "#1F5F8B",
+  ink: "#1D2A1F",
+  soft: "#4D5A4F",
+  line: "#C9D3C6",
+  bg: "#F1F4EE",
+};
+
+export function Screen({
+  title,
+  sub,
+  back = true,
+  children,
+}: {
+  title: string;
+  sub?: string;
+  back?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+      <ScrollView
+        contentContainerStyle={s.body}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
+        {back && <Btn label="← Quay lại" small onPress={() => router.back()} />}
+        <View>
+          <Text style={s.title}>{title}</Text>
+          {!!sub && <Text style={s.sub}>{sub}</Text>}
+        </View>
+        {children}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+export function Btn({
+  label,
+  onPress,
+  color,
+  big,
+  small,
+  danger,
+}: {
+  label: string;
+  onPress: () => void;
+  color?: string;
+  big?: boolean;
+  small?: boolean;
+  danger?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        s.btn,
+        big && { minHeight: 84 },
+        small && { minHeight: 44, alignSelf: "flex-start" },
+        color && { backgroundColor: color, borderColor: color },
+        pressed && { opacity: 0.7 },
+      ]}>
+      <Text
+        style={[
+          s.btnText,
+          small && { fontSize: 16 },
+          color && { color: "#fff" },
+          danger && { color: C.chi },
+        ]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+export const Field = ({
+  label,
+  ...props
+}: { label: string } & TextInputProps) => (
+  <View style={{ gap: 6 }}>
+    <Text style={s.sub}>{label}</Text>
+    <TextInput {...props} accessibilityLabel={label} style={s.input} />
+  </View>
+);
+
+export function Row({
+  label,
+  at,
+  sub,
+  amount,
+  color,
+  onPress,
+}: {
+  label?: string;
+  at?: string;
+  sub?: string;
+  amount: number;
+  color?: string;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable style={s.row} onPress={onPress} disabled={!onPress}>
+      <View style={{ flex: 1 }}>
+        {!!label && <Text style={s.rowText}>{label}</Text>}
+        {!!at && <Text style={s.time}>{showWhen(at)}</Text>}
+        {!!sub && <Text style={s.sub}>{sub}</Text>}
+      </View>
+      <Text style={[s.rowText, { fontWeight: "700", color: color ?? C.ink }]}>
+        {money(amount)}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** Gom theo khóa, nhóm nhiều tiền nhất ở trên */
+export function groupBy<T extends { amount: number }>(
+  list: T[],
+  key: (t: T) => number,
+  name: (t: T) => string,
+) {
+  const groups = new Map<
+    number,
+    { id: number; name: string; total: number; items: T[] }
+  >();
+  for (const t of list) {
+    const g = groups.get(key(t)) ?? {
+      id: key(t),
+      name: name(t),
+      total: 0,
+      items: [],
+    };
+    g.total += t.amount;
+    g.items.push(t);
+    groups.set(g.id, g);
+  }
+  return [...groups.values()].sort((a, b) => b.total - a.total);
+}
+
+/** Khung cho một nhóm: tiêu đề có tổng tiền, các dòng cách nhau bằng đường kẻ */
+export function Group({
+  title,
+  total,
+  color,
+  children,
+}: {
+  title: string;
+  total: number;
+  color: string;
+  children: ReactNode;
+}) {
+  return (
+    <View style={s.group}>
+      <View style={s.groupHead}>
+        <Text style={s.groupTitle}>{title}</Text>
+        <Text style={[s.groupTitle, { flex: 0, color }]}>{money(total)}</Text>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+export const GroupItem = ({ children }: { children: ReactNode }) => (
+  <View style={s.groupItem}>{children}</View>
+);
+
+/** value: YYYY-MM-DD, hoặc YYYY-MM-DDTHH:MM khi withTime */
+export function DateField({
+  label,
+  value,
+  onChange,
+  withTime,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  withTime?: boolean;
+}) {
+  const format = withTime ? toMinute : toDay;
+  if (Platform.OS === "ios") {
+    return (
+      <View style={s.row}>
+        <Text style={s.rowText}>{label}</Text>
+        <DateTimePicker
+          value={parse(value)}
+          mode={withTime ? "datetime" : "date"}
+          locale="vi-VN"
+          onChange={(_, d) => d && onChange(format(d))}
+        />
+      </View>
+    );
+  }
+  const pick = (mode: "date" | "time", from: Date) =>
+    DateTimePickerAndroid.open({
+      value: from,
+      mode,
+      is24Hour: true,
+      onChange: (e, d) => {
+        if (e.type !== "set" || !d) return;
+        onChange(format(d));
+        if (withTime && mode === "date") pick("time", d);
+      },
+    });
+  return (
+    <Btn
+      label={`${label}: ${showDate(value)}`}
+      onPress={() => pick("date", parse(value))}
+    />
+  );
+}
+
+export const confirm = (title: string, message: string, ok: () => void) =>
+  Alert.alert(title, message, [
+    { text: "Không", style: "cancel" },
+    { text: "Đồng ý", onPress: ok },
+  ]);
+
+const s = StyleSheet.create({
+  body: { padding: 20, gap: 12, flexGrow: 1 },
+  title: { fontSize: 28, fontWeight: "700", color: C.ink },
+  sub: { fontSize: 16, color: C.soft },
+  btn: {
+    minHeight: 60,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: C.line,
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  btnText: {
+    fontSize: 19,
+    fontWeight: "600",
+    color: C.ink,
+    textAlign: "center",
+  },
+  input: {
+    minHeight: 56,
+    borderWidth: 2,
+    borderColor: C.line,
+    borderRadius: 12,
+    backgroundColor: "#fff",
+    fontSize: 20,
+    paddingHorizontal: 12,
+    color: C.ink,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 14,
+  },
+  rowText: { fontSize: 17, color: C.ink },
+  group: {
+    marginTop: 14,
+    borderWidth: 2,
+    borderColor: C.line,
+    borderRadius: 14,
+    backgroundColor: "#fff",
+    overflow: "hidden",
+  },
+  groupHead: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 12,
+    padding: 14,
+    backgroundColor: "#E1E8DC",
+  },
+  groupTitle: { flex: 1, fontSize: 19, fontWeight: "700", color: C.ink },
+  groupItem: { borderTopWidth: 1, borderColor: C.line },
+  time: { fontSize: 13, fontStyle: "italic", color: C.soft },
+});

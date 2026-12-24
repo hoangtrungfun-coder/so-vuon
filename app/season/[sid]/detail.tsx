@@ -50,6 +50,8 @@ export default function Detail() {
             <View style={{ padding: 10 }}>
               <Btn
                 label="Chi tiết"
+                link
+                color={C.thu}
                 onPress={() =>
                   router.push(`/season/${sid}/detail?type=${type}&farm=${g.id}`)
                 }
@@ -72,9 +74,10 @@ export default function Detail() {
                   (t) => t.employee ?? "",
                 ).map((w) => (
                   <GroupItem key={w.id}>
-                    <Row label={w.name} amount={w.total} color={color} />
-                    <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}>
+                    <Row label={w.name} amount={w.total} color={color}>
                       <Btn
+                        link
+                        color={C.thu}
                         label="Xem chi tiết"
                         onPress={() =>
                           router.push(
@@ -82,7 +85,7 @@ export default function Detail() {
                           )
                         }
                       />
-                    </View>
+                    </Row>
                   </GroupItem>
                 ))
               : g.items.map((t) => (

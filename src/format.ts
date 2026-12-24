@@ -6,11 +6,20 @@ export const toMinute = (d: Date) =>
 export const today = () => toDay(new Date());
 export const parse = (s: string) =>
   new Date(s.length === 10 ? `${s}T12:00:00` : `${s}:00`);
+// export const showDate = (s: string) => {
+//   const [day, time] = s.split("T");
+//   const d = day.split("-").reverse().join("-");
+//   return time ? `${time}, ${d}` : d;
+// };
+
 export const showDate = (s: string) => {
   const [day, time] = s.split("T");
-  const d = day.split("-").reverse().join("-");
+  const [, month, date] = day.split("-");
+  const d = `${date}-${month}`;
+
   return time ? `${time}, ${d}` : d;
 };
+
 /** Ví dụ: 12:11, 24-12-2026 (Hôm nay) */
 export const showWhen = (s: string) => {
   const days = Math.round(
@@ -18,7 +27,8 @@ export const showWhen = (s: string) => {
   );
   const ago =
     days === 0 ? "Hôm nay" : days === 1 ? "Hôm qua" : `${days} ngày trước`;
-  return `${showDate(s)} (${ago})`;
+  const dayText = days < 7 ? ` (${ago})` : "";
+  return `${showDate(s)} ${dayText}`;
 };
 export const money = (n: number) =>
   `${n < 0 ? "-" : ""}${String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}đ`;

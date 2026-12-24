@@ -8,7 +8,7 @@ import {
   useIds,
   useQuery,
 } from "../../../../../src/db";
-import { Btn, C, Row, Screen } from "../../../../../src/ui";
+import { Btn, C, Group, GroupItem, Row, Screen } from "../../../../../src/ui";
 
 export default function FarmHome() {
   const { sid, fid } = useIds();
@@ -50,12 +50,17 @@ export default function FarmHome() {
         label="Báo cáo vườn"
         onPress={() => router.push(`/season/${sid}/report?farm=${fid}`)}
       />
-      <Btn
+      {/* <Btn
         label="Lịch sử thu chi"
         onPress={() => router.push(`${base}/history`)}
-      />
-      <Row label="Đã thu" amount={sum.income} color={C.thu} />
-      <Row label="Đã chi" amount={sum.expense} color={C.chi} />
+      /> */}
+
+      <Group title="Tổng quan">
+        <Row label="Tổng chi" amount={sum.expense} color={C.chi} />
+        <Row label="Tổng thu" amount={sum.income} color={C.thu} />
+        <Row label="Chênh lệch" amount={sum.balance} color={C.green} />
+      </Group>
+
       {data.list.length > 0 && (
         <Text style={{ fontSize: 18, fontWeight: "700" }}>Gần đây</Text>
       )}

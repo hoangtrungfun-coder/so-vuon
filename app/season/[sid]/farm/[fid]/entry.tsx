@@ -21,6 +21,7 @@ import {
 } from "../../../../../src/ui";
 
 const QUICK = [500000, 1000000, 1500000, 2000000, 3000000, 5000000];
+const BIGQUICK = [5000000, 10000000, 15000000, 20000000, 30000000, 50000000];
 
 export default function Entry() {
   const db = useSQLiteContext();
@@ -29,6 +30,7 @@ export default function Entry() {
   const [note, setNote] = useState<string>();
   const [at, setAt] = useState<string>();
   const saving = useRef(false);
+
   const [data] = useQuery(
     async (d) => {
       const old = tx
@@ -100,27 +102,26 @@ export default function Entry() {
       router.back();
     });
 
+  const quickMaps = category.is_labor ? QUICK : BIGQUICK;
   return (
     <Screen title={category.name} sub={data.worker?.name ?? season.name}>
-      {!!category.is_labor && (
-        <View
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            rowGap: 10,
-          }}>
-          {QUICK.map((q) => (
-            <View key={q} style={{ width: "48.5%" }}>
-              <Btn
-                label={money(q)}
-                color={value === String(q) ? C.green : undefined}
-                onPress={() => setAmount(String(q))}
-              />
-            </View>
-          ))}
-        </View>
-      )}
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          rowGap: 10,
+        }}>
+        {quickMaps.map((q) => (
+          <View key={q} style={{ width: "48.5%" }}>
+            <Btn
+              label={money(q)}
+              color={value === String(q) ? C.coffee : undefined}
+              onPress={() => setAmount(String(q))}
+            />
+          </View>
+        ))}
+      </View>
       <Field
         label="Số tiền (đồng)"
         value={value ? money(Number(value)).slice(0, -1) : ""}

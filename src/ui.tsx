@@ -18,6 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { money, parse, showDate, showWhen, toDay, toMinute } from "./format";
 
 export const C = {
+  coffee: "#A67C5B",
   green: "#2F5D3A",
   chi: "#9A3B1F",
   thu: "#1F5F8B",
@@ -62,6 +63,7 @@ export function Btn({
   big,
   small,
   danger,
+  link,
 }: {
   label: string;
   onPress: () => void;
@@ -69,23 +71,31 @@ export function Btn({
   big?: boolean;
   small?: boolean;
   danger?: boolean;
+  link?: boolean;
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={link ? "link" : "button"}
       onPress={onPress}
       style={({ pressed }) => [
         s.btn,
         big && { minHeight: 84 },
         small && { minHeight: 44, alignSelf: "flex-start" },
-        color && { backgroundColor: color, borderColor: color },
+        !link &&
+          color && {
+            backgroundColor: color,
+            borderColor: color,
+          },
+        link && s.btnLink,
         pressed && { opacity: 0.7 },
       ]}>
       <Text
         style={[
           s.btnText,
           small && { fontSize: 16 },
-          color && { color: "#fff" },
+          !link && color && { color: "#fff" },
+          link && s.btnLinkText,
+          link && color && { color },
           danger && { color: C.chi },
         ]}>
         {label}
@@ -111,6 +121,7 @@ export function Row({
   amount,
   color,
   onPress,
+  children,
 }: {
   label?: string;
   at?: string;
@@ -118,6 +129,7 @@ export function Row({
   amount: number;
   color?: string;
   onPress?: () => void;
+  children?: ReactNode;
 }) {
   return (
     <Pressable style={s.row} onPress={onPress} disabled={!onPress}>
@@ -125,6 +137,7 @@ export function Row({
         {!!label && <Text style={s.rowText}>{label}</Text>}
         {!!at && <Text style={s.time}>{showWhen(at)}</Text>}
         {!!sub && <Text style={s.sub}>{sub}</Text>}
+        {children}
       </View>
       <Text style={[s.rowText, { fontWeight: "700", color: color ?? C.ink }]}>
         {money(amount)}
@@ -165,15 +178,17 @@ export function Group({
   children,
 }: {
   title: string;
-  total: number;
-  color: string;
-  children: ReactNode;
+  total?: number;
+  color?: string;
+  children?: ReactNode;
 }) {
   return (
     <View style={s.group}>
       <View style={s.groupHead}>
         <Text style={s.groupTitle}>{title}</Text>
-        <Text style={[s.groupTitle, { flex: 0, color }]}>{money(total)}</Text>
+        {!!total && (
+          <Text style={[s.groupTitle, { flex: 0, color }]}>{money(total)}</Text>
+        )}
       </View>
       {children}
     </View>
@@ -256,6 +271,20 @@ const s = StyleSheet.create({
     color: C.ink,
     textAlign: "center",
   },
+  btnLink: {
+    minHeight: 44,
+    alignSelf: "flex-start",
+    backgroundColor: "transparent",
+    borderWidth: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 4,
+  },
+
+  btnLinkText: {
+    fontSize: 16,
+    fontWeight: "500",
+    color: C.thu,
+  },
   input: {
     minHeight: 56,
     borderWidth: 2,
@@ -275,7 +304,7 @@ const s = StyleSheet.create({
     borderRadius: 12,
     padding: 14,
   },
-  rowText: { fontSize: 17, color: C.ink },
+  rowText: { fontSize: 17, color: C.ink, fontWeight: "500" },
   group: {
     marginTop: 14,
     borderWidth: 2,

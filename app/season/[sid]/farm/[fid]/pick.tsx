@@ -119,7 +119,11 @@ export default function Pick() {
         );
       })}
       {name === null ? (
-        <Btn label={`＋ Tạo khoản ${word} mới`} onPress={() => setName("")} />
+        <Btn
+          color={C.thu}
+          label={`＋ Tạo khoản ${word} mới`}
+          onPress={() => setName("")}
+        />
       ) : (
         <>
           <Field
@@ -128,7 +132,7 @@ export default function Pick() {
             onChangeText={setName}
             autoFocus
           />
-          <Btn label="Tạo và chọn" color={C.green} onPress={create} />
+          <Btn label="Tạo và chọn" color={C.coffee} onPress={create} />
         </>
       )}
     </Screen>

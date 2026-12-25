@@ -1,6 +1,5 @@
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { useState } from "react";
 import { Alert, Text } from "react-native";
 import {
   Attendance,
@@ -13,8 +12,6 @@ import {
 } from "../../../../../src/db";
 import { money, showWhen } from "../../../../../src/format";
 import {
-  Actions,
-  Field,
   flash,
   Btn,
   C,
@@ -28,7 +25,6 @@ import {
 export default function Work() {
   const { sid, fid, worker } = useIds();
   const db = useSQLiteContext();
-  const [name, setName] = useState<string | null>(null);
   const [data, reload] = useQuery(
     async (d) => ({
       season: (await getSeasons(d)).find((s) => s.id === sid),
@@ -58,17 +54,6 @@ export default function Work() {
   const paid = data.paid.reduce((s, t) => s + t.amount, 0);
   const due = earned - paid;
 
-  async function rename() {
-    if (!name?.trim()) return Alert.alert("Nhập tên người làm");
-    await db.runAsync(
-      "UPDATE employees SET name=? WHERE id=?",
-      name.trim(),
-      worker!,
-    );
-    setName(null);
-    reload();
-  }
-
   async function remove() {
     // Kiểm tra mọi mùa vụ và mọi vườn
     const used = await db.getFirstAsync(
@@ -84,7 +69,22 @@ export default function Work() {
   }
 
   return (
-    <Screen title={data.person?.name ?? ""} sub={data.season?.name}>
+    <Screen
+      onRename={async (value) => {
+        if (!value) {
+          Alert.alert("Nhập tên Công");
+          return false;
+        }
+        await db.runAsync(
+          "UPDATE employees SET name=? WHERE id=?",
+          value,
+          worker!,
+        );
+        reload();
+        return true;
+      }}
+      title={data.person?.name ?? ""}
+      sub={data.season?.name}>
       <Group title="Tổng kết">
         <Row
           label={`Tiền công (${sum("day")} công, ${sum("kg")} kg)`}
@@ -136,29 +136,7 @@ export default function Work() {
           ))}
         </Group>
       )}
-      {name === null ? (
-        <>
-          <Btn
-            label="Sửa tên"
-            onPress={() => setName(data.person?.name ?? "")}
-          />
-          <Btn label="Xoá công" danger onPress={remove} />
-        </>
-      ) : (
-        <>
-          <Field
-            label="Tên người làm"
-            value={name}
-            onChangeText={setName}
-            autoFocus
-          />
-          <Actions
-            label="Lưu tên"
-            onConfirm={rename}
-            onCancel={() => setName(null)}
-          />
-        </>
-      )}
+      <Btn label="Xoá công" danger onPress={remove} />
     </Screen>
   );
 }

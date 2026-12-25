@@ -6,6 +6,10 @@ import {
   checkSeasonDates,
   Farm,
   getSeasons,
+  getTx,
+  getWorkSummary,
+  totals,
+  unpaid,
   useIds,
   useQuery,
 } from "../../../src/db";
@@ -17,6 +21,8 @@ import {
   confirm,
   DateField,
   Field,
+  Group,
+  Row,
   Screen,
 } from "../../../src/ui";
 
@@ -24,12 +30,20 @@ export default function Farms() {
   const db = useSQLiteContext();
   const { sid } = useIds();
   const [data, reload] = useQuery(
-    async (d) => ({
-      season: (await getSeasons(d)).find((s) => s.id === sid),
-      farms: await d.getAllAsync<Farm>(
+    async (d) => {
+      const farms = await d.getAllAsync<Farm>(
         "SELECT id, name FROM farms ORDER BY id",
-      ),
-    }),
+      );
+      // Cộng nợ công từng vườn, giống số ở trang vườn
+      let due = 0;
+      for (const f of farms) due += unpaid(await getWorkSummary(d, sid, f.id));
+      return {
+        season: (await getSeasons(d)).find((s) => s.id === sid),
+        farms,
+        sum: totals(await getTx(d, sid)),
+        due,
+      };
+    },
     [sid],
   );
   const [name, setName] = useState<string | null>(null);
@@ -104,10 +118,32 @@ export default function Farms() {
         </>
       )}
 
-      <Btn
+      <Group title="Tổng quan">
+        <Row
+          label="Tổng chi ›"
+          amount={data.sum.expense}
+          color={C.chi}
+          onPress={() => router.push(`/season/${sid}/detail?type=expense`)}
+        />
+        <Row
+          label="Tổng thu ›"
+          amount={data.sum.income}
+          color={C.thu}
+          onPress={() => router.push(`/season/${sid}/detail?type=income`)}
+        />
+        <Row label="Chênh lệch" amount={data.sum.balance} color={C.coffee} />
+        <Row
+          label="Công chưa trả ›"
+          amount={data.due}
+          color={C.green}
+          onPress={() => router.push(`/season/${sid}/work-due`)}
+        />
+      </Group>
+
+      {/* <Btn
         label="Báo cáo mùa vụ"
         onPress={() => router.push(`/season/${sid}/report`)}
-      />
+      /> */}
       {/* <Btn label="Danh sách mùa vụ" onPress={() => router.dismissTo("/")} /> */}
       {edit ? (
         <>

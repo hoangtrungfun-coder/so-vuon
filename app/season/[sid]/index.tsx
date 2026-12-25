@@ -177,7 +177,7 @@ export default function Farms() {
         </>
       ) : (
         <>
-          {/* <Btn
+          <Btn
             label="Đổi ngày mùa vụ"
             onPress={() =>
               setEdit({
@@ -186,7 +186,7 @@ export default function Farms() {
                 ending: false,
               })
             }
-          /> */}
+          />
           {!season.end_date && (
             <Btn
               label="Kết thúc mùa vụ"

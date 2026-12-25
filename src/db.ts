@@ -256,7 +256,7 @@ export type WorkerSum = {
   due: number;
 };
 
-/** Công của từng người tại một vườn trong mùa, người còn nợ nhiều nhất ở trên */
+/** Công của từng người tại một vườn trong mùa, người tạo sau ở trên */
 export async function getWorkSummary(
   db: SQLiteDatabase,
   seasonId: number,
@@ -289,7 +289,7 @@ export async function getWorkSummary(
   for (const t of paid) get(t.employee_id!, t.employee ?? "").paid += t.amount;
   return [...map.values()]
     .map((w) => ({ ...w, due: w.earned - w.paid }))
-    .sort((a, b) => b.due - a.due || b.id - a.id);
+    .sort((a, b) => b.id - a.id);
 }
 
 /** Không lấy tiền ứng của người này trừ vào nợ của người khác */

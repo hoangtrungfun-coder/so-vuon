@@ -81,8 +81,11 @@ export default function WorkReport() {
               color={w.due < 0 ? C.chi : C.green}
               noSign
             />
-            <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}>
+            <View style={{ paddingHorizontal: 14, marginTop: -15 }}>
               <Btn
+                link
+                center
+                color={C.thu}
                 label="Xem chi tiết"
                 onPress={() => router.push(`${base}/work?worker=${w.id}`)}
               />

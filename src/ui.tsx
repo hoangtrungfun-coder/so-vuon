@@ -95,6 +95,7 @@ export function Btn({
   danger,
   link,
   add,
+  center,
 }: {
   label: string;
   onPress: () => void;
@@ -105,6 +106,8 @@ export function Btn({
   link?: boolean;
   /** Nút tạo mới: viền xanh lá nét đứt */
   add?: boolean;
+  /** Canh giữa nút liên kết */
+  center?: boolean;
 }) {
   return (
     <Pressable
@@ -120,6 +123,7 @@ export function Btn({
             borderColor: color,
           },
         link && s.btnLink,
+        center && { alignSelf: "center" },
         add && s.btnAdd,
         pressed && { opacity: 0.7 },
       ]}>

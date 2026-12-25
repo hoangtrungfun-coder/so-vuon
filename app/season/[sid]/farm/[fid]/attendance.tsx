@@ -183,12 +183,12 @@ export default function AttendanceScreen() {
           onChangeText={(v) => setCommon(digits(v))}
         />
       )}
-      {name === null ? (
-        <Btn add label="＋ Thêm công mới" onPress={() => setName("")} />
+      {/* {name === null ? (
+        <Btn add label="＋ Công" onPress={() => setName("")} />
       ) : (
         <>
           <Field
-            label="Tên người làm"
+            label="Tên Công"
             value={name}
             onChangeText={setName}
             autoFocus
@@ -199,7 +199,7 @@ export default function AttendanceScreen() {
             onCancel={() => setName(null)}
           />
         </>
-      )}
+      )} */}
       {data.workers.map((w) => {
         const v = view(w);
         return (
@@ -256,7 +256,7 @@ export default function AttendanceScreen() {
                 <Btn
                   link
                   color={C.coffee}
-                  label="Xem công"
+                  label="Xem Công"
                   onPress={() =>
                     router.push(
                       `/season/${sid}/farm/${fid}/work?worker=${w.id}`,

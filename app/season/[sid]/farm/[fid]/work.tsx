@@ -136,7 +136,7 @@ export default function Work() {
           ))}
         </Group>
       )}
-      <Btn label="Xoá công" danger onPress={remove} />
+      <Btn label="Xoá Công" danger onPress={remove} />
     </Screen>
   );
 }

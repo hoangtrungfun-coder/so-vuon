@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Alert, View } from "react-native";
 import {
   Attendance,
   getSeasons,
@@ -21,6 +21,7 @@ import {
   flash,
   Group,
   GroupItem,
+  Row,
   Screen,
 } from "../../../../../src/ui";
 
@@ -28,11 +29,16 @@ type Mode = "day" | "kg";
 type Draft = { qty?: string; rate?: string };
 const digits = (v: string) => v.replace(/\D/g, "").slice(0, 9);
 const grouped = (v: string) => (v ? money(Number(v)).slice(0, -1) : "");
-const nextDay: Record<string, string> = { "0": "1", "1": "0.5", "0.5": "0" };
+const CHOICES = [
+  { value: 0, label: "Nghỉ" },
+  { value: 1, label: "1 công" },
+  { value: 0.5, label: "½ công" },
+];
 
 export default function AttendanceScreen() {
   const db = useSQLiteContext();
-  const { sid, fid } = useIds();
+  // Có worker: chỉ chấm cho riêng người đó
+  const { sid, fid, worker } = useIds();
   const [date, setDate] = useState<string>();
   const [picked, setPicked] = useState<Mode>();
   const [drafts, setDrafts] = useState<Record<number, Draft>>({});
@@ -67,6 +73,10 @@ export default function AttendanceScreen() {
   );
   if (!data) return null;
 
+  const workers = worker
+    ? data.workers.filter((w) => w.id === worker)
+    : data.workers;
+
   const mode = picked ?? data.mode;
   const price = common ?? data.kgRate;
 
@@ -95,10 +105,18 @@ export default function AttendanceScreen() {
     setDrafts({});
     await setSetting(db, "work_mode", next);
   };
-  const total = data.workers.reduce((s, w) => {
-    const v = view(w);
-    return s + pay({ qty: v.amount, rate: v.rate });
-  }, 0);
+  const worked = workers.map(view).filter((v) => v.amount > 0);
+  const totalQty = worked.reduce((s, v) => s + v.amount, 0);
+  const total = worked.reduce(
+    (s, v) => s + pay({ qty: v.amount, rate: v.rate }),
+    0,
+  );
+  const allOneDay = () =>
+    setDrafts(
+      Object.fromEntries(
+        workers.map((w) => [w.id, { ...drafts[w.id], qty: "1" }]),
+      ),
+    );
 
   async function addWorker() {
     if (!name?.trim()) return Alert.alert("Nhập tên người làm");
@@ -108,7 +126,7 @@ export default function AttendanceScreen() {
   }
 
   async function save() {
-    const { season, day, workers } = data!;
+    const { season, day } = data!;
     if (day < season.start_date || day > (season.end_date ?? today())) {
       return Alert.alert(
         "Ngày không hợp lệ",
@@ -153,7 +171,11 @@ export default function AttendanceScreen() {
   }
 
   return (
-    <Screen title="Chấm công" sub={data.season.name}>
+    <Screen
+      title="Chấm công"
+      sub={[worker ? workers[0]?.name : null, data.season.name]
+        .filter(Boolean)
+        .join(", ")}>
       <View style={{ flexDirection: "row", gap: 10 }}>
         {(["day", "kg"] as const).map((m) => (
           <View key={m} style={{ flex: 1 }}>
@@ -200,7 +222,10 @@ export default function AttendanceScreen() {
           />
         </>
       )} */}
-      {data.workers.map((w) => {
+      {mode === "day" && !worker && workers.length > 0 && (
+        <Btn add label="＋ 1 Công cho tất cả" onPress={allOneDay} />
+      )}
+      {workers.map((w) => {
         const v = view(w);
         return (
           <Group
@@ -211,19 +236,23 @@ export default function AttendanceScreen() {
               <View style={{ padding: 10, gap: 8 }}>
                 {mode === "day" ? (
                   <>
-                    <Btn
-                      label={
-                        v.amount === 1
-                          ? "1 công"
-                          : v.amount === 0.5
-                            ? "½ công"
-                            : "Nghỉ"
-                      }
-                      color={v.amount > 0 ? C.green : undefined}
-                      onPress={() =>
-                        edit(w.id, { qty: nextDay[String(v.amount)] ?? "0" })
-                      }
-                    />
+                    <View style={{ flexDirection: "row", gap: 8 }}>
+                      {CHOICES.map((c) => (
+                        <View key={c.value} style={{ flex: 1 }}>
+                          <Btn
+                            label={c.label}
+                            color={
+                              v.amount !== c.value
+                                ? undefined
+                                : c.value === 0
+                                  ? C.soft
+                                  : C.green
+                            }
+                            onPress={() => edit(w.id, { qty: String(c.value) })}
+                          />
+                        </View>
+                      ))}
+                    </View>
                     {v.amount > 0 && (
                       <Field
                         label="Giá 1 công (đồng)"
@@ -253,24 +282,45 @@ export default function AttendanceScreen() {
                     )}
                   </>
                 )}
-                <Btn
-                  link
-                  label="Xem Công"
-                  onPress={() =>
-                    router.push(
-                      `/season/${sid}/farm/${fid}/work?worker=${w.id}`,
-                    )
-                  }
-                />
+                {!worker && (
+                  <Btn
+                    link
+                    label="Xem Công"
+                    onPress={() =>
+                      router.push(
+                        `/season/${sid}/farm/${fid}/work?worker=${w.id}`,
+                      )
+                    }
+                  />
+                )}
               </View>
             </GroupItem>
           </Group>
         );
       })}
-      <Text style={{ fontSize: 19, fontWeight: "700", color: C.ink }}>
-        Tổng tiền công: {money(total)}
-      </Text>
-      <Btn label="Lưu chấm công" color={C.coffee} big onPress={save} />
+      {!worker && (
+        <Group title="Tổng quan">
+          <Row
+            label="Người đi làm"
+            value={`${worked.length} / ${workers.length}`}
+          />
+          <Row
+            label={mode === "day" ? "Tổng số công" : "Tổng số kg"}
+            value={String(totalQty)}
+          />
+          <Row label="Tiền công" amount={total} />
+        </Group>
+      )}
+      <Btn
+        label={
+          !worker && worked.length > 0
+            ? `Lưu chấm công (${worked.length} người)`
+            : "Lưu chấm công"
+        }
+        color={C.coffee}
+        big
+        onPress={save}
+      />
     </Screen>
   );
 }

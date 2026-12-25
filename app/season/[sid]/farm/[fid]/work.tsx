@@ -94,6 +94,14 @@ export default function Work() {
         {due < 0 && <Row label="↳ Đã ứng" amount={-due} color={C.chi} noSign />}
         <Row label="Còn phải trả" amount={Math.max(due, 0)} color={C.green} />
       </Group>
+      <Btn
+        label="Chấm Công"
+        color={C.coffee}
+        big
+        onPress={() =>
+          router.push(`/season/${sid}/farm/${fid}/attendance?worker=${worker}`)
+        }
+      />
       {!!data.labor && (
         <Btn
           label="Trả công"

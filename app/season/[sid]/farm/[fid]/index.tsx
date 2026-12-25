@@ -50,20 +50,39 @@ export default function FarmHome() {
         onPress={() => router.push(`${base}/pick?type=income`)}
       />
       <Btn label="Công" onPress={() => router.push(`${base}/work-report`)} />
-      <Btn
+      {/* <Btn
         label="Báo cáo vườn"
         onPress={() => router.push(`/season/${sid}/report?farm=${fid}`)}
-      />
+      /> */}
       {/* <Btn
         label="Lịch sử thu chi"
         onPress={() => router.push(`${base}/history`)}
       /> */}
 
       <Group title="Tổng quan">
-        <Row label="Tổng chi" amount={sum.expense} color={C.chi} />
-        <Row label="Tổng thu" amount={sum.income} color={C.thu} />
+        <Row
+          label="Tổng chi ›"
+          amount={sum.expense}
+          color={C.chi}
+          onPress={() =>
+            router.push(`/season/${sid}/detail?type=expense&farm=${fid}`)
+          }
+        />
+        <Row
+          label="Tổng thu ›"
+          amount={sum.income}
+          color={C.thu}
+          onPress={() =>
+            router.push(`/season/${sid}/detail?type=income&farm=${fid}`)
+          }
+        />
         <Row label="Chênh lệch" amount={sum.balance} color={C.coffee} />
-        <Row label="Công chưa trả" amount={data.unpaid} color={C.green} />
+        <Row
+          label="Công chưa trả ›"
+          amount={data.unpaid}
+          color={C.green}
+          onPress={() => router.push(`${base}/work-detail?type=due`)}
+        />
       </Group>
 
       {data.list.length > 0 && (

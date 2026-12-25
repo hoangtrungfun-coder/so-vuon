@@ -304,16 +304,43 @@ export function DateField({
   withTime?: boolean;
 }) {
   const format = withTime ? toMinute : toDay;
+  const [open, setOpen] = useState(false);
   if (Platform.OS === "ios") {
     return (
-      <View style={s.row}>
-        <Text style={s.rowText}>{label}</Text>
-        <DateTimePicker
-          value={parse(value)}
-          mode={withTime ? "datetime" : "date"}
-          locale="vi-VN"
-          onChange={(_, d) => d && onChange(format(d))}
+      <View style={{ gap: 8 }}>
+        <Btn
+          label={`${label}: ${showDate(value.slice(0, 10))}`}
+          onPress={() => setOpen(!open)}
         />
+        {open && (
+          <View
+            style={{ backgroundColor: "#fff", borderRadius: 14, padding: 8 }}>
+            <DateTimePicker
+              value={parse(value)}
+              mode="date"
+              display="inline"
+              themeVariant="light"
+              accentColor={C.green}
+              locale="vi-VN"
+              onChange={(_, d) => {
+                if (!d) return;
+                onChange(format(d));
+                setOpen(false);
+              }}
+            />
+          </View>
+        )}
+        {withTime && (
+          <View style={s.row}>
+            <Text style={s.rowText}>Giờ</Text>
+            <DateTimePicker
+              value={parse(value)}
+              mode="time"
+              locale="vi-VN"
+              onChange={(_, d) => d && onChange(format(d))}
+            />
+          </View>
+        )}
       </View>
     );
   }

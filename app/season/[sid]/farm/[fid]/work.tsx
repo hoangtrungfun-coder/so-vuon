@@ -1,5 +1,7 @@
 import { router } from "expo-router";
-import { Text } from "react-native";
+import { useSQLiteContext } from "expo-sqlite";
+import { useState } from "react";
+import { Alert, Text } from "react-native";
 import {
   Attendance,
   getSeasons,
@@ -9,13 +11,25 @@ import {
   useQuery,
   Worker,
 } from "../../../../../src/db";
-import { money } from "../../../../../src/format";
-import { Btn, C, Group, GroupItem, Row, Screen } from "../../../../../src/ui";
+import { money, showWhen } from "../../../../../src/format";
+import {
+  Actions,
+  Field,
+  flash,
+  Btn,
+  C,
+  Group,
+  GroupItem,
+  Row,
+  Screen,
+} from "../../../../../src/ui";
 
 /** Công của một người tại vườn đang xem trong mùa vụ */
 export default function Work() {
   const { sid, fid, worker } = useIds();
-  const [data] = useQuery(
+  const db = useSQLiteContext();
+  const [name, setName] = useState<string | null>(null);
+  const [data, reload] = useQuery(
     async (d) => ({
       season: (await getSeasons(d)).find((s) => s.id === sid),
       person: await d.getFirstAsync<Worker>(
@@ -43,6 +57,31 @@ export default function Work() {
   const earned = data.days.reduce((s, a) => s + pay(a), 0);
   const paid = data.paid.reduce((s, t) => s + t.amount, 0);
   const due = earned - paid;
+
+  async function rename() {
+    if (!name?.trim()) return Alert.alert("Nhập tên người làm");
+    await db.runAsync(
+      "UPDATE employees SET name=? WHERE id=?",
+      name.trim(),
+      worker!,
+    );
+    setName(null);
+    reload();
+  }
+
+  async function remove() {
+    // Kiểm tra mọi mùa vụ và mọi vườn
+    const used = await db.getFirstAsync(
+      `SELECT 1 FROM attendance WHERE employee_id=?
+       UNION SELECT 1 FROM transactions WHERE employee_id=? LIMIT 1`,
+      worker!,
+      worker!,
+    );
+    if (used) return Alert.alert("Công đã có dữ liệu, không thể xoá.");
+    await db.runAsync("DELETE FROM employees WHERE id=?", worker!);
+    flash("Đã xoá công");
+    router.back();
+  }
 
   return (
     <Screen title={data.person?.name ?? ""} sub={data.season?.name}>
@@ -75,7 +114,7 @@ export default function Work() {
           {data.days.map((a) => (
             <GroupItem key={a.id}>
               <Row
-                at={a.work_date}
+                label={showWhen(a.work_date)}
                 amount={pay(a)}
                 sub={`${a.type === "day" ? `${a.qty} công` : `${a.qty} kg`} × ${money(a.rate)}`}
               />
@@ -96,6 +135,29 @@ export default function Work() {
             </GroupItem>
           ))}
         </Group>
+      )}
+      {name === null ? (
+        <>
+          <Btn
+            label="Sửa tên"
+            onPress={() => setName(data.person?.name ?? "")}
+          />
+          <Btn label="Xoá công" danger onPress={remove} />
+        </>
+      ) : (
+        <>
+          <Field
+            label="Tên người làm"
+            value={name}
+            onChangeText={setName}
+            autoFocus
+          />
+          <Actions
+            label="Lưu tên"
+            onConfirm={rename}
+            onCancel={() => setName(null)}
+          />
+        </>
       )}
     </Screen>
   );

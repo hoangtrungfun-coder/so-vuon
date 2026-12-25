@@ -49,10 +49,7 @@ export default function FarmHome() {
         big
         onPress={() => router.push(`${base}/pick?type=income`)}
       />
-      <Btn
-        label="Chấm công"
-        onPress={() => router.push(`${base}/work-report`)}
-      />
+      <Btn label="Công" onPress={() => router.push(`${base}/work-report`)} />
       <Btn
         label="Báo cáo vườn"
         onPress={() => router.push(`/season/${sid}/report?farm=${fid}`)}

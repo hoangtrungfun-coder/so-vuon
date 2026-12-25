@@ -1,5 +1,7 @@
 import { router } from "expo-router";
-import { Text } from "react-native";
+import { useSQLiteContext } from "expo-sqlite";
+import { useState } from "react";
+import { Alert, Text } from "react-native";
 import {
   getSeasons,
   getWorkSummary,
@@ -7,11 +9,22 @@ import {
   useIds,
   useQuery,
 } from "../../../../../src/db";
-import { Btn, C, Group, GroupItem, Row, Screen } from "../../../../../src/ui";
+import {
+  Actions,
+  Field,
+  Btn,
+  C,
+  Group,
+  GroupItem,
+  Row,
+  Screen,
+} from "../../../../../src/ui";
 
 export default function WorkReport() {
   const { sid, fid } = useIds();
-  const [data] = useQuery(
+  const db = useSQLiteContext();
+  const [name, setName] = useState<string | null>(null);
+  const [data, reload] = useQuery(
     async (d) => ({
       season: (await getSeasons(d)).find((s) => s.id === sid),
       farm: await d.getFirstAsync<{ name: string }>(
@@ -23,6 +36,14 @@ export default function WorkReport() {
     [sid, fid],
   );
   if (!data) return null;
+  const days = data.list.reduce((s, w) => s + w.days, 0);
+  const kg = data.list.reduce((s, w) => s + w.kg, 0);
+  async function addWorker() {
+    if (!name?.trim()) return Alert.alert("Nhập tên Công");
+    await db.runAsync("INSERT INTO employees (name) VALUES (?)", name.trim());
+    setName(null);
+    reload();
+  }
   const base = `/season/${sid}/farm/${fid}` as const;
   const earned = data.list.reduce((s, w) => s + w.earned, 0);
   const paid = data.list.reduce((s, w) => s + w.paid, 0);
@@ -33,12 +54,39 @@ export default function WorkReport() {
       title="Báo cáo công"
       sub={`${data.farm?.name}, ${data.season?.name}`}>
       <Btn
-        add
+        label="Chấm công"
+        color={C.coffee}
         big
-        label="＋ Chấm công mới"
         onPress={() => router.push(`${base}/attendance`)}
       />
+      {name === null ? (
+        <Btn add label="＋ Công" onPress={() => setName("")} />
+      ) : (
+        <>
+          <Field
+            label="Tên Công"
+            value={name}
+            onChangeText={setName}
+            autoFocus
+          />
+          <Actions
+            label="Thêm"
+            onConfirm={addWorker}
+            onCancel={() => setName(null)}
+          />
+        </>
+      )}
       <Group title="Tổng quan">
+        <Row
+          label="Tổng số Công"
+          value={String(data.list.filter((w) => w.days + w.kg > 0).length)}
+        />
+        {/* <Row
+          label="Tổng số công"
+          value={[`${days} công`, kg > 0 && `${kg} kg`]
+            .filter(Boolean)
+            .join(", ")}
+        /> */}
         <Row
           label="Tiền công ›"
           amount={earned}
@@ -67,7 +115,7 @@ export default function WorkReport() {
         />
       </Group>
       {data.list.length === 0 && (
-        <Text style={{ fontSize: 16 }}>Chưa chấm công ngày nào.</Text>
+        <Text style={{ fontSize: 16 }}>Chưa có Công nào.</Text>
       )}
       {data.list.map((w) => (
         <Group

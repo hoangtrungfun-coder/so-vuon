@@ -269,6 +269,10 @@ export async function getWorkSummary(
       map.set(id, { id, name, days: 0, kg: 0, earned: 0, paid: 0, due: 0 });
     return map.get(id)!;
   };
+  const all = await db.getAllAsync<{ id: number; name: string }>(
+    "SELECT id, name FROM employees",
+  );
+  for (const e of all) get(e.id, e.name);
   for (const a of days) {
     const w = get(a.employee_id, a.name);
     w[a.type === "day" ? "days" : "kg"] += a.qty;
@@ -277,7 +281,7 @@ export async function getWorkSummary(
   for (const t of paid) get(t.employee_id!, t.employee ?? "").paid += t.amount;
   return [...map.values()]
     .map((w) => ({ ...w, due: w.earned - w.paid }))
-    .sort((a, b) => b.due - a.due);
+    .sort((a, b) => b.due - a.due || b.id - a.id);
 }
 
 /** Không lấy tiền ứng của người này trừ vào nợ của người khác */

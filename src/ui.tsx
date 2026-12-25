@@ -157,7 +157,8 @@ export function Row({
   label,
   at,
   sub,
-  amount,
+  amount = 0,
+  value,
   color,
   noSign,
   onPress,
@@ -166,7 +167,9 @@ export function Row({
   label?: string;
   at?: string;
   sub?: string;
-  amount: number;
+  amount?: number;
+  /** Hiện chữ thay cho số tiền */
+  value?: string;
   color?: string;
   /** Không thêm dấu +/− trước số tiền */
   noSign?: boolean;
@@ -182,7 +185,7 @@ export function Row({
         {children}
       </View>
       <Text style={[s.rowText, { fontWeight: "700", color: color ?? C.ink }]}>
-        {signed(amount, color, noSign)}
+        {value ?? signed(amount, color, noSign)}
       </Text>
     </Pressable>
   );

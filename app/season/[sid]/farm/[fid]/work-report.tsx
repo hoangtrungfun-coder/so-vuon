@@ -51,31 +51,8 @@ export default function WorkReport() {
 
   return (
     <Screen
-      title="Báo cáo công"
+      title="Báo cáo Công"
       sub={`${data.farm?.name}, ${data.season?.name}`}>
-      <Btn
-        label="Chấm công"
-        color={C.coffee}
-        big
-        onPress={() => router.push(`${base}/attendance`)}
-      />
-      {name === null ? (
-        <Btn add label="＋ Công" onPress={() => setName("")} />
-      ) : (
-        <>
-          <Field
-            label="Tên Công"
-            value={name}
-            onChangeText={setName}
-            autoFocus
-          />
-          <Actions
-            label="Thêm"
-            onConfirm={addWorker}
-            onCancel={() => setName(null)}
-          />
-        </>
-      )}
       <Group title="Tổng quan">
         <Row
           label="Tổng số Công"
@@ -114,6 +91,31 @@ export default function WorkReport() {
           onPress={() => router.push(`${base}/work-detail?type=due`)}
         />
       </Group>
+
+      <Btn
+        label="Chấm công"
+        color={C.coffee}
+        big
+        onPress={() => router.push(`${base}/attendance`)}
+      />
+      {name === null ? (
+        <Btn add label="＋ Công" onPress={() => setName("")} />
+      ) : (
+        <>
+          <Field
+            label="Tên Công"
+            value={name}
+            onChangeText={setName}
+            autoFocus
+          />
+          <Actions
+            label="Thêm"
+            onConfirm={addWorker}
+            onCancel={() => setName(null)}
+          />
+        </>
+      )}
+
       {data.list.length === 0 && (
         <Text style={{ fontSize: 16 }}>Chưa có Công nào.</Text>
       )}

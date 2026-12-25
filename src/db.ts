@@ -21,6 +21,12 @@ ALTER TABLE employees ADD COLUMN day_rate INTEGER;
 PRAGMA user_version = 2;
 `;
 
+/** v3: tên mùa vụ tự đặt, NULL thì tính từ năm */
+const V3 = `
+ALTER TABLE seasons ADD COLUMN name TEXT;
+PRAGMA user_version = 3;
+`;
+
 export async function migrate(db: SQLiteDatabase) {
   await db.execAsync("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;");
   const row = await db.getFirstAsync<{ user_version: number }>(
@@ -33,6 +39,7 @@ export async function migrate(db: SQLiteDatabase) {
     );
   }
   if (version < 2) await db.withTransactionAsync(() => db.execAsync(V2));
+  if (version < 3) await db.withTransactionAsync(() => db.execAsync(V3));
 }
 
 export type Farm = { id: number; name: string };
@@ -65,12 +72,13 @@ export type Tx = {
 
 /** Tên tính từ ngày; trùng tên thì thêm (2), (3)... */
 export async function getSeasons(db: SQLiteDatabase): Promise<Season[]> {
-  const rows = await db.getAllAsync<Omit<Season, "name">>(
-    "SELECT * FROM seasons ORDER BY start_date, id",
-  );
+  const rows = await db.getAllAsync<
+    Omit<Season, "name"> & { name: string | null }
+  >("SELECT * FROM seasons ORDER BY start_date, id");
   const seen: Record<string, number> = {};
   return rows
     .map((s) => {
+      if (s.name) return { ...s, name: s.name };
       const a = s.start_date.slice(0, 4);
       const b = (s.end_date ?? s.start_date).slice(0, 4);
       const base = `Mùa vụ ${a === b ? a : `${a}-${b}`}`;

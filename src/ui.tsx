@@ -41,13 +41,20 @@ export function Screen({
   title,
   sub,
   back = true,
+  onRename,
   children,
 }: {
   title: string;
   sub?: string;
   back?: boolean;
+  /** Có thì hiện liên kết "Sửa" cạnh tiêu đề. Trả về false nếu chưa lưu được */
+  onRename?: (name: string) => Promise<boolean>;
   children: ReactNode;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const saveName = async () => {
+    if (await onRename!(draft!.trim())) setDraft(null);
+  };
   const [toast, setToast] = useState("");
   useFocusEffect(
     useCallback(() => {
@@ -68,10 +75,37 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets>
         {back && <Btn label="← Quay lại" small onPress={() => router.back()} />}
-        <View>
-          <Text style={s.title}>{title}</Text>
-          {!!sub && <Text style={s.sub}>{sub}</Text>}
-        </View>
+        {draft === null ? (
+          <View>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <Text style={[s.title, { flex: 1 }]}>{title}</Text>
+              {!!onRename && (
+                <Btn
+                  link
+                  color={C.thu}
+                  label="Sửa"
+                  onPress={() => setDraft(title)}
+                />
+              )}
+            </View>
+            {!!sub && <Text style={s.sub}>{sub}</Text>}
+          </View>
+        ) : (
+          <>
+            <Field
+              label="Tên"
+              value={draft}
+              onChangeText={setDraft}
+              autoFocus
+            />
+            <Actions
+              label="Lưu"
+              onConfirm={saveName}
+              onCancel={() => setDraft(null)}
+            />
+          </>
+        )}
         {children}
       </ScrollView>
       {!!toast && (

@@ -85,6 +85,16 @@ export default function Farms() {
   return (
     <Screen
       title={season.name}
+      onRename={async (value) => {
+        // Để trống để quay về tên tự động
+        await db.runAsync(
+          "UPDATE seasons SET name=? WHERE id=?",
+          value || null,
+          sid,
+        );
+        reload();
+        return true;
+      }}
       sub={
         season.end_date ? "Đã kết thúc, chọn vườn" : "Đang diễn ra, chọn vườn"
       }

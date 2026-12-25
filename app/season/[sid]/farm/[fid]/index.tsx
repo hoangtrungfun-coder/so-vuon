@@ -1,5 +1,6 @@
 import { router } from "expo-router";
-import { Text, View } from "react-native";
+import { useSQLiteContext } from "expo-sqlite";
+import { Alert, Text, View } from "react-native";
 import {
   getWorkSummary,
   unpaid,
@@ -14,7 +15,8 @@ import { Btn, C, Group, GroupItem, Row, Screen } from "../../../../../src/ui";
 
 export default function FarmHome() {
   const { sid, fid } = useIds();
-  const [data] = useQuery(
+  const db = useSQLiteContext();
+  const [data, reload] = useQuery(
     async (d) => {
       const season = (await getSeasons(d)).find((s) => s.id === sid);
       // Chỉ nhớ vườn của mùa đang mở
@@ -36,7 +38,18 @@ export default function FarmHome() {
   const sum = totals(data.list);
   const base = `/season/${sid}/farm/${fid}` as const;
   return (
-    <Screen title={data.farm?.name ?? ""} sub={data.season?.name}>
+    <Screen
+      title={data.farm?.name ?? ""}
+      sub={data.season?.name}
+      onRename={async (value) => {
+        if (!value) {
+          Alert.alert("Nhập tên vườn");
+          return false;
+        }
+        await db.runAsync("UPDATE farms SET name=? WHERE id=?", value, fid);
+        reload();
+        return true;
+      }}>
       <Btn
         label="－ Chi"
         color={C.chi}

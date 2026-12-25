@@ -9,7 +9,7 @@ import {
   useIds,
   useQuery,
 } from "../../../../../src/db";
-import { money } from "../../../../../src/format";
+import { money, showWhen } from "../../../../../src/format";
 import { Btn, C, Group, GroupItem, Row, Screen } from "../../../../../src/ui";
 
 const TITLES: Record<string, string> = {
@@ -76,7 +76,7 @@ export default function WorkDetail() {
               .map((a) => (
                 <GroupItem key={a.id}>
                   <Row
-                    at={a.work_date}
+                    label={showWhen(a.work_date)}
                     amount={pay(a)}
                     sub={`${a.qty} ${a.type === "day" ? "công" : "kg"} × ${money(a.rate)}`}
                   />
@@ -88,7 +88,7 @@ export default function WorkDetail() {
               .map((t) => (
                 <GroupItem key={t.id}>
                   <Row
-                    at={t.occurred_at}
+                    label={showWhen(t.occurred_at)}
                     amount={t.amount}
                     color={C.chi}
                     sub={t.note ?? undefined}
@@ -102,7 +102,7 @@ export default function WorkDetail() {
             </GroupItem>
           )}
           <GroupItem>
-            <View style={{ padding: 10 }}>
+            <View style={{ paddingHorizontal: 14, paddingVertical: 5 }}>
               <Btn
                 link
                 color={C.coffee}

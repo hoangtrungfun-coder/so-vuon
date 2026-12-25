@@ -95,9 +95,8 @@ export default function Work() {
         <Row label="Còn phải trả" amount={Math.max(due, 0)} color={C.green} />
       </Group>
       <Btn
-        label="Chấm Công"
+        label="Chấm công"
         color={C.coffee}
-        big
         onPress={() =>
           router.push(`/season/${sid}/farm/${fid}/attendance?worker=${worker}`)
         }

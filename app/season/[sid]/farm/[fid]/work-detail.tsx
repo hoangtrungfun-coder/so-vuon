@@ -105,7 +105,6 @@ export default function WorkDetail() {
             <View style={{ paddingHorizontal: 14, paddingVertical: 5 }}>
               <Btn
                 link
-                color={C.coffee}
                 label="Xem chi tiết"
                 onPress={() =>
                   router.push(`/season/${sid}/farm/${fid}/work?worker=${w.id}`)

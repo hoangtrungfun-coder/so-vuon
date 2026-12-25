@@ -126,7 +126,6 @@ export default function WorkReport() {
           action={
             <Btn
               link
-              color={C.thu}
               label="Xem chi tiết"
               onPress={() => router.push(`${base}/work?worker=${w.id}`)}
             />

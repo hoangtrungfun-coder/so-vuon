@@ -51,7 +51,6 @@ export default function Detail() {
               <Btn
                 label="Chi tiết"
                 link
-                color={C.thu}
                 onPress={() =>
                   router.push(`/season/${sid}/detail?type=${type}&farm=${g.id}`)
                 }
@@ -77,7 +76,6 @@ export default function Detail() {
                     <Row label={w.name} amount={w.total} color={color}>
                       <Btn
                         link
-                        color={C.thu}
                         label="Xem chi tiết"
                         onPress={() =>
                           router.push(

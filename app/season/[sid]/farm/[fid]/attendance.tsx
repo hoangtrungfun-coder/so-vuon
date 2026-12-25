@@ -255,7 +255,6 @@ export default function AttendanceScreen() {
                 )}
                 <Btn
                   link
-                  color={C.coffee}
                   label="Xem Công"
                   onPress={() =>
                     router.push(

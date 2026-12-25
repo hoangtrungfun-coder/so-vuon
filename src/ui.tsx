@@ -24,7 +24,7 @@ export const C = {
   thu: "#1F5F8B",
   ink: "#1D2A1F",
   soft: "#4D5A4F",
-  line: "#C9D3C6",
+  line: "#DDE4DA",
   bg: "#F1F4EE",
 };
 
@@ -81,12 +81,7 @@ export function Screen({
               style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <Text style={[s.title, { flex: 1 }]}>{title}</Text>
               {!!onRename && (
-                <Btn
-                  link
-                  color={C.thu}
-                  label="Sửa"
-                  onPress={() => setDraft(title)}
-                />
+                <Btn link label="Sửa" onPress={() => setDraft(title)} />
               )}
             </View>
             {!!sub && <Text style={s.sub}>{sub}</Text>}
@@ -149,7 +144,7 @@ export function Btn({
       onPress={onPress}
       style={({ pressed }) => [
         s.btn,
-        big && { minHeight: 84 },
+        big && { minHeight: 78 },
         small && { minHeight: 44, alignSelf: "flex-start" },
         !link &&
           color && {
@@ -460,7 +455,7 @@ const s = StyleSheet.create({
   btnLinkText: {
     fontSize: 16,
     fontWeight: "500",
-    color: C.thu,
+    color: C.coffee,
   },
   input: {
     minHeight: 56,

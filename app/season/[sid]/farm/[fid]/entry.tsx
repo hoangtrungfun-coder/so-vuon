@@ -148,7 +148,7 @@ export default function Entry() {
         onChangeText={setNote}
       />
       <DateField
-        label="Ngày giờ"
+        label="Ngày"
         value={when}
         min={season.start_date}
         max={season.end_date ?? today()}

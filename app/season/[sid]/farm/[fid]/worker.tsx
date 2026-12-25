@@ -18,7 +18,7 @@ export default function Worker() {
     router.push(`/season/${sid}/farm/${fid}/entry?cat=${cat}&worker=${id}`);
 
   async function create() {
-    if (!name?.trim()) return Alert.alert("Nhập tên người làm");
+    if (!name?.trim()) return Alert.alert("Nhập tên Công");
     const r = await db.runAsync(
       "INSERT INTO employees (name) VALUES (?)",
       name.trim(),
@@ -28,13 +28,13 @@ export default function Worker() {
   }
 
   return (
-    <Screen title="Chọn công" sub="Trả công cho ai?">
+    <Screen title="Chọn Công" sub="Trả công cho ai?">
       {name === null ? (
-        <Btn add label="＋ Thêm công mới" onPress={() => setName("")} />
+        <Btn add label="＋ Công" onPress={() => setName("")} />
       ) : (
         <>
           <Field
-            label="Tên người làm"
+            label="Tên Công"
             value={name}
             onChangeText={setName}
             autoFocus

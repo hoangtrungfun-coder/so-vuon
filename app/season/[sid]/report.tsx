@@ -22,21 +22,11 @@ export default function Report() {
       title={farm ? "Báo cáo vườn" : "Báo cáo mùa vụ"}
       sub={data.season?.name}>
       <Row label="Tổng chi" amount={all.expense} color={C.chi}>
-        <Btn
-          link
-          color={C.thu}
-          label="Xem Chi tiết"
-          onPress={() => detail("expense")}
-        />
+        <Btn link label="Xem Chi tiết" onPress={() => detail("expense")} />
       </Row>
 
       <Row label="Tổng thu" amount={all.income} color={C.thu}>
-        <Btn
-          link
-          color={C.thu}
-          label="Xem Chi tiết"
-          onPress={() => detail("income")}
-        />
+        <Btn link label="Xem Chi tiết" onPress={() => detail("income")} />
       </Row>
 
       <Row label="Chênh lệch" amount={all.balance} color={C.coffee} />

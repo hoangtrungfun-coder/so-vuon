@@ -45,7 +45,7 @@ export default function Seasons() {
         (start === null ? (
           <Btn
             label={`＋ Bắt đầu mùa vụ ${new Date().getFullYear()}`}
-            color={C.green}
+            color={C.coffee}
             big
             onPress={() => setStart(today())}
           />

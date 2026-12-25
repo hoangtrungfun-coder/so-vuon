@@ -110,7 +110,6 @@ export default function FarmHome() {
           </Text>
           <Btn
             link
-            color={C.thu}
             label="Xem tất cả"
             onPress={() => router.push(`${base}/history`)}
           />

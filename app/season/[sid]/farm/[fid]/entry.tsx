@@ -12,6 +12,7 @@ import {
 } from "../../../../../src/db";
 import { money, today, toMinute } from "../../../../../src/format";
 import {
+  flash,
   Btn,
   C,
   confirm,
@@ -89,6 +90,13 @@ export default function Entry() {
         at: when,
         note: memo,
       });
+      const what = category.type === "income" ? "thu" : "chi";
+      const who = data!.worker?.name;
+      flash(
+        tx
+          ? "Đã cập nhật khoản " + what
+          : `Đã ghi ${what} ${money(n)} ${who ? `cho ${who}` : `(${category.name})`}`,
+      );
       router.dismissTo(`/season/${sid}/farm/${fid}`);
     } catch (e) {
       saving.current = false;

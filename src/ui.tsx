@@ -1,8 +1,8 @@
 import DateTimePicker, {
   DateTimePickerAndroid,
 } from "@react-native-community/datetimepicker";
-import { router } from "expo-router";
-import { ReactNode } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { ReactNode, useCallback, useState } from "react";
 import {
   Alert,
   Platform,
@@ -28,6 +28,15 @@ export const C = {
   bg: "#F1F4EE",
 };
 
+let pending = "";
+/** Thông báo sẽ hiện ở màn hình được mở tiếp theo */
+export const flash = (message: string) => {
+  pending = message;
+};
+
+const signed = (n: number, color?: string) =>
+  `${n > 0 && color === C.chi ? "−" : n > 0 && color === C.thu ? "+" : ""}${money(n)}`;
+
 export function Screen({
   title,
   sub,
@@ -39,6 +48,19 @@ export function Screen({
   back?: boolean;
   children: ReactNode;
 }) {
+  const [toast, setToast] = useState("");
+  useFocusEffect(
+    useCallback(() => {
+      if (!pending) return;
+      setToast(pending);
+      pending = "";
+      const timer = setTimeout(() => setToast(""), 3000);
+      return () => {
+        clearTimeout(timer);
+        setToast("");
+      };
+    }, []),
+  );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView
@@ -52,6 +74,14 @@ export function Screen({
         </View>
         {children}
       </ScrollView>
+      {!!toast && (
+        <View
+          style={s.toast}
+          accessibilityLiveRegion="polite"
+          pointerEvents="none">
+          <Text style={s.toastText}>✓ {toast}</Text>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -145,7 +175,7 @@ export function Row({
         {children}
       </View>
       <Text style={[s.rowText, { fontWeight: "700", color: color ?? C.ink }]}>
-        {money(amount)}
+        {signed(amount, color)}
       </Text>
     </Pressable>
   );
@@ -192,7 +222,9 @@ export function Group({
       <View style={s.groupHead}>
         <Text style={s.groupTitle}>{title}</Text>
         {!!total && (
-          <Text style={[s.groupTitle, { flex: 0, color }]}>{money(total)}</Text>
+          <Text style={[s.groupTitle, { flex: 0, color }]}>
+            {signed(total, color)}
+          </Text>
         )}
       </View>
       {children}
@@ -308,6 +340,21 @@ const s = StyleSheet.create({
     textAlign: "center",
   },
   btnAdd: { borderStyle: "dashed", borderColor: C.coffee },
+  toast: {
+    position: "absolute",
+    left: 20,
+    right: 20,
+    bottom: 32,
+    padding: 16,
+    borderRadius: 14,
+    backgroundColor: C.ink,
+  },
+  toastText: {
+    color: "#fff",
+    fontSize: 17,
+    fontWeight: "600",
+    textAlign: "center",
+  },
   btnLink: {
     minHeight: 44,
     alignSelf: "flex-start",

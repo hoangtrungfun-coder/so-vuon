@@ -105,19 +105,29 @@ export default function Pick() {
       <Text style={{ fontSize: 14, fontStyle: "italic", color: C.soft }}>
         Trượt sang trái để xoá
       </Text>
-      {list?.map((c) => {
-        const button = (
-          <Btn label={c.name} onPress={() => go(c.id, c.is_labor)} />
-        );
-        // Công có luồng riêng nên không cho xoá
-        return c.is_labor ? (
-          <View key={c.id}>{button}</View>
-        ) : (
-          <SwipeRow key={c.id} onDelete={() => remove(c)}>
-            {button}
-          </SwipeRow>
-        );
-      })}
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          rowGap: 10,
+        }}>
+        {list?.map((c) => {
+          const button = (
+            <Btn label={c.name} onPress={() => go(c.id, c.is_labor)} />
+          );
+          // Công có luồng riêng nên không cho xoá
+          return (
+            <View key={c.id} style={{ width: "48.5%" }}>
+              {c.is_labor ? (
+                button
+              ) : (
+                <SwipeRow onDelete={() => remove(c)}>{button}</SwipeRow>
+              )}
+            </View>
+          );
+        })}
+      </View>
       {name === null ? (
         <Btn
           add

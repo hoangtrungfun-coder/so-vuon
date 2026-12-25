@@ -50,21 +50,21 @@ export default function WorkReport() {
           color={C.chi}
           onPress={() => router.push(`${base}/work-detail?type=paid`)}
         />
-        <Row
-          label="Còn phải trả ›"
-          amount={unpaid(data.list)}
-          color={C.green}
-          onPress={() => router.push(`${base}/work-detail?type=due`)}
-        />
         {advanced > 0 && (
           <Row
-            label="Đã ứng ›"
+            label="↳ Bao gồm đã ứng ›"
             amount={advanced}
             color={C.chi}
             noSign
             onPress={() => router.push(`${base}/work-detail?type=advance`)}
           />
         )}
+        <Row
+          label="Còn phải trả ›"
+          amount={unpaid(data.list)}
+          color={C.green}
+          onPress={() => router.push(`${base}/work-detail?type=due`)}
+        />
       </Group>
       {data.list.length === 0 && (
         <Text style={{ fontSize: 16 }}>Chưa chấm công ngày nào.</Text>

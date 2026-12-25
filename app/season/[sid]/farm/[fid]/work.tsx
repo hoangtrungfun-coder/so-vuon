@@ -52,12 +52,10 @@ export default function Work() {
           amount={earned}
         />
         <Row label="Đã trả" amount={paid} color={C.chi} />
-        <Row
-          label={due < 0 ? "Đã ứng" : "Còn phải trả"}
-          amount={Math.abs(due)}
-          color={due < 0 ? C.chi : C.green}
-          noSign
-        />
+        {due < 0 && (
+          <Row label="↳ Bao gồm đã ứng" amount={-due} color={C.chi} noSign />
+        )}
+        <Row label="Còn phải trả" amount={Math.max(due, 0)} color={C.green} />
       </Group>
       {!!data.labor && (
         <Btn

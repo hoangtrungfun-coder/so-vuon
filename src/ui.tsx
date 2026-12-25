@@ -297,12 +297,21 @@ export function DateField({
   value,
   onChange,
   withTime,
+  min,
+  max,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   withTime?: boolean;
+  /** YYYY-MM-DD, ngày ngoài khoảng này bị làm mờ */
+  min?: string;
+  max?: string;
 }) {
+  const range = {
+    minimumDate: min ? new Date(`${min}T00:00:00`) : undefined,
+    maximumDate: max ? new Date(`${max}T23:59:59`) : undefined,
+  };
   const format = withTime ? toMinute : toDay;
   const [open, setOpen] = useState(false);
   if (Platform.OS === "ios") {
@@ -317,6 +326,7 @@ export function DateField({
             style={{ backgroundColor: "#fff", borderRadius: 14, padding: 8 }}>
             <DateTimePicker
               value={parse(value)}
+              {...range}
               mode="date"
               display="inline"
               themeVariant="light"
@@ -348,6 +358,7 @@ export function DateField({
     DateTimePickerAndroid.open({
       value: from,
       mode,
+      ...range,
       is24Hour: true,
       onChange: (e, d) => {
         if (e.type !== "set" || !d) return;

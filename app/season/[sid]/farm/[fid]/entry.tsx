@@ -10,7 +10,7 @@ import {
   useIds,
   useQuery,
 } from "../../../../../src/db";
-import { money, today, toMinute } from "../../../../../src/format";
+import { showDate, money, today, toMinute } from "../../../../../src/format";
 import {
   flash,
   Btn,
@@ -75,7 +75,7 @@ export default function Entry() {
     if (day < season.start_date || day > (season.end_date ?? today())) {
       return Alert.alert(
         "Ngày không hợp lệ",
-        "Ngày phải nằm trong thời gian của mùa vụ.",
+        `Bạn chọn ${showDate(day)}. Mùa vụ này nhận ngày từ ${showDate(season.start_date)} đến ${showDate(season.end_date ?? today())}.`,
       );
     }
     if (saving.current) return; // chống bấm Lưu hai lần
@@ -147,7 +147,14 @@ export default function Entry() {
         value={memo}
         onChangeText={setNote}
       />
-      <DateField label="Ngày giờ" value={when} onChange={setAt} withTime />
+      <DateField
+        label="Ngày giờ"
+        value={when}
+        min={season.start_date}
+        max={season.end_date ?? today()}
+        onChange={setAt}
+        withTime
+      />
       <Btn
         label={category.type === "income" ? "Lưu khoản thu" : "Lưu khoản chi"}
         color={color}

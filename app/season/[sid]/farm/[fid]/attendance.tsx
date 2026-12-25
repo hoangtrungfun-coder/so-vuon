@@ -11,7 +11,7 @@ import {
   useQuery,
   Worker,
 } from "../../../../../src/db";
-import { money, today } from "../../../../../src/format";
+import { money, showDate, today } from "../../../../../src/format";
 import {
   Actions,
   Btn,
@@ -112,7 +112,7 @@ export default function AttendanceScreen() {
     if (day < season.start_date || day > (season.end_date ?? today())) {
       return Alert.alert(
         "Ngày không hợp lệ",
-        "Ngày phải nằm trong thời gian của mùa vụ.",
+        `Bạn chọn ${showDate(day)}. Mùa vụ này nhận ngày từ ${showDate(season.start_date)} đến ${showDate(season.end_date ?? today())}.`,
       );
     }
     const changed = workers.filter((w) => drafts[w.id]);
@@ -168,6 +168,8 @@ export default function AttendanceScreen() {
       <DateField
         label="Ngày"
         value={data.day}
+        min={data.season.start_date}
+        max={data.season.end_date ?? today()}
         onChange={(v) => {
           setDate(v);
           setDrafts({});

@@ -127,7 +127,7 @@ export default function Work() {
           {data.paid.map((t) => (
             <GroupItem key={t.id}>
               <Row
-                at={t.occurred_at}
+                label={showWhen(t.occurred_at)}
                 amount={t.amount}
                 color={C.chi}
                 sub={t.note ?? undefined}

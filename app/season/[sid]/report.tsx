@@ -39,7 +39,7 @@ export default function Report() {
         />
       </Row>
 
-      <Row label="Chênh lệch" amount={all.balance} color={C.green} />
+      <Row label="Chênh lệch" amount={all.balance} color={C.coffee} />
     </Screen>
   );
 }

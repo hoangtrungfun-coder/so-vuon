@@ -78,7 +78,8 @@ export default function Pick() {
       "SELECT 1 FROM transactions WHERE category_id=? LIMIT 1",
       c.id,
     );
-    if (used) return Alert.alert("Mục này đã có dữ liệu, không thể xoá.");
+    if (used || c.is_labor)
+      return Alert.alert("Mục này đã có dữ liệu, không thể xoá.");
     await db.runAsync("DELETE FROM categories WHERE id=?", c.id);
     reload();
   }
@@ -118,22 +119,14 @@ export default function Pick() {
           );
           // Công có luồng riêng nên không cho xoá
           return (
-            <View key={c.id} style={{ width: "48.5%" }}>
-              {c.is_labor ? (
-                button
-              ) : (
-                <SwipeRow onDelete={() => remove(c)}>{button}</SwipeRow>
-              )}
+            <View key={c.id}>
+              <SwipeRow onDelete={() => remove(c)}>{button}</SwipeRow>
             </View>
           );
         })}
       </View>
       {name === null ? (
-        <Btn
-          add
-          label={`＋ Tạo khoản ${word} mới`}
-          onPress={() => setName("")}
-        />
+        <Btn add label={`＋ Khoản ${word} mới`} onPress={() => setName("")} />
       ) : (
         <>
           <Field

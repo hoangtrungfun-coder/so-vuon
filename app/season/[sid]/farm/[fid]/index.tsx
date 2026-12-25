@@ -62,7 +62,7 @@ export default function FarmHome() {
       <Group title="Tổng quan">
         <Row label="Tổng chi" amount={sum.expense} color={C.chi} />
         <Row label="Tổng thu" amount={sum.income} color={C.thu} />
-        <Row label="Chênh lệch" amount={sum.balance} color={C.green} />
+        <Row label="Chênh lệch" amount={sum.balance} color={C.coffee} />
         <Row label="Công chưa trả" amount={data.unpaid} color={C.green} />
       </Group>
 

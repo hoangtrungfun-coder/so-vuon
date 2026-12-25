@@ -48,15 +48,28 @@ export default function WorkDetail() {
     .filter((w) => amountOf(w) > 0)
     .sort((a, b) => amountOf(b) - amountOf(a));
   const total = people.reduce((s, w) => s + amountOf(w), 0);
+  // Dấu − chỉ dùng cho tiền đã trả
+  const color =
+    type === "paid" || type === "advance"
+      ? C.chi
+      : type === "due"
+        ? C.green
+        : undefined;
+  const noSign = type !== "paid";
 
   return (
     <Screen title={TITLES[type]} sub={data.season?.name}>
-      <Row label="Tổng cộng" amount={total} />
+      <Row label="Tổng cộng" amount={total} color={color} noSign={noSign} />
       {people.length === 0 && (
         <Text style={{ fontSize: 16 }}>Chưa có dữ liệu.</Text>
       )}
       {people.map((w) => (
-        <Group key={w.id} title={w.name} total={amountOf(w)}>
+        <Group
+          key={w.id}
+          title={w.name}
+          total={amountOf(w)}
+          color={color}
+          noSign={noSign}>
           {type === "earned" &&
             data.days
               .filter((a) => a.employee_id === w.id)
@@ -77,6 +90,7 @@ export default function WorkDetail() {
                   <Row
                     at={t.occurred_at}
                     amount={t.amount}
+                    color={C.chi}
                     sub={t.note ?? undefined}
                   />
                 </GroupItem>
@@ -84,7 +98,7 @@ export default function WorkDetail() {
           {(type === "due" || type === "advance") && (
             <GroupItem>
               <Row label="Tiền công" amount={w.earned} />
-              <Row label="Đã trả" amount={w.paid} />
+              <Row label="Đã trả" amount={w.paid} color={C.chi} />
             </GroupItem>
           )}
           <GroupItem>

@@ -47,6 +47,7 @@ export default function WorkReport() {
         <Row
           label="Đã trả ›"
           amount={paid}
+          color={C.chi}
           onPress={() => router.push(`${base}/work-detail?type=paid`)}
         />
         <Row
@@ -59,6 +60,8 @@ export default function WorkReport() {
           <Row
             label="Đã ứng ›"
             amount={advanced}
+            color={C.chi}
+            noSign
             onPress={() => router.push(`${base}/work-detail?type=advance`)}
           />
         )}
@@ -75,6 +78,8 @@ export default function WorkReport() {
                 .filter(Boolean)
                 .join(", ")}
               amount={Math.abs(w.due)}
+              color={w.due < 0 ? C.chi : C.green}
+              noSign
             />
             <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}>
               <Btn

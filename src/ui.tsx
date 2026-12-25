@@ -34,8 +34,8 @@ export const flash = (message: string) => {
   pending = message;
 };
 
-const signed = (n: number, color?: string) =>
-  `${n > 0 && color === C.chi ? "−" : n > 0 && color === C.thu ? "+" : ""}${money(n)}`;
+const signed = (n: number, color?: string, noSign?: boolean) =>
+  `${noSign ? "" : n > 0 && color === C.chi ? "−" : n > 0 && color === C.thu ? "+" : ""}${money(n)}`;
 
 export function Screen({
   title,
@@ -155,6 +155,7 @@ export function Row({
   sub,
   amount,
   color,
+  noSign,
   onPress,
   children,
 }: {
@@ -163,6 +164,8 @@ export function Row({
   sub?: string;
   amount: number;
   color?: string;
+  /** Không thêm dấu +/− trước số tiền */
+  noSign?: boolean;
   onPress?: () => void;
   children?: ReactNode;
 }) {
@@ -175,7 +178,7 @@ export function Row({
         {children}
       </View>
       <Text style={[s.rowText, { fontWeight: "700", color: color ?? C.ink }]}>
-        {signed(amount, color)}
+        {signed(amount, color, noSign)}
       </Text>
     </Pressable>
   );
@@ -210,11 +213,14 @@ export function Group({
   title,
   total,
   color,
+  noSign,
   children,
 }: {
   title: string;
   total?: number;
   color?: string;
+  /** Không thêm dấu +/− trước số tiền */
+  noSign?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -223,7 +229,7 @@ export function Group({
         <Text style={s.groupTitle}>{title}</Text>
         {!!total && (
           <Text style={[s.groupTitle, { flex: 0, color }]}>
-            {signed(total, color)}
+            {signed(total, color, noSign)}
           </Text>
         )}
       </View>

@@ -51,11 +51,12 @@ export default function Work() {
           label={`Tiền công (${sum("day")} công, ${sum("kg")} kg)`}
           amount={earned}
         />
-        <Row label="Đã trả" amount={paid} />
+        <Row label="Đã trả" amount={paid} color={C.chi} />
         <Row
           label={due < 0 ? "Đã ứng" : "Còn phải trả"}
           amount={Math.abs(due)}
-          color={C.green}
+          color={due < 0 ? C.chi : C.green}
+          noSign
         />
       </Group>
       {!!data.labor && (

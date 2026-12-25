@@ -53,7 +53,7 @@ export default function Seasons() {
           <>
             <DateField label="Ngày bắt đầu" value={start} onChange={setStart} />
             <Actions
-              label="Xác nhận bắt đầu"
+              label="Xác nhận"
               onConfirm={begin}
               onCancel={() => setStart(null)}
             />

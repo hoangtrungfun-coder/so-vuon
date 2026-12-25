@@ -39,10 +39,29 @@ export default function WorkReport() {
         onPress={() => router.push(`${base}/attendance`)}
       />
       <Group title="Tổng quan">
-        <Row label="Tiền công" amount={earned} />
-        <Row label="Đã trả" amount={paid} />
-        <Row label="Còn phải trả" amount={unpaid(data.list)} color={C.green} />
-        {advanced > 0 && <Row label="Đã ứng" amount={advanced} />}
+        <Row
+          label="Tiền công ›"
+          amount={earned}
+          onPress={() => router.push(`${base}/work-detail?type=earned`)}
+        />
+        <Row
+          label="Đã trả ›"
+          amount={paid}
+          onPress={() => router.push(`${base}/work-detail?type=paid`)}
+        />
+        <Row
+          label="Còn phải trả ›"
+          amount={unpaid(data.list)}
+          color={C.green}
+          onPress={() => router.push(`${base}/work-detail?type=due`)}
+        />
+        {advanced > 0 && (
+          <Row
+            label="Đã ứng ›"
+            amount={advanced}
+            onPress={() => router.push(`${base}/work-detail?type=advance`)}
+          />
+        )}
       </Group>
       {data.list.length === 0 && (
         <Text style={{ fontSize: 16 }}>Chưa chấm công ngày nào.</Text>

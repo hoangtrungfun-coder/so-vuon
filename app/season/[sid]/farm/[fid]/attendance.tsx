@@ -53,7 +53,7 @@ export default function AttendanceScreen() {
         mode: (get("work_mode") ?? "day") as Mode,
         kgRate: get("kg_rate") ?? "",
         workers: await d.getAllAsync<Worker>(
-          "SELECT * FROM employees ORDER BY name",
+          "SELECT * FROM employees ORDER BY id DESC",
         ),
         saved: await d.getAllAsync<Attendance>(
           "SELECT * FROM attendance WHERE season_id=? AND farm_id=? AND work_date=?",

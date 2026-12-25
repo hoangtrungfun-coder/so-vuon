@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useRef, useState } from "react";
 import { Alert, View } from "react-native";
@@ -27,6 +27,7 @@ const BIGQUICK = [5000000, 10000000, 15000000, 20000000, 30000000, 50000000];
 export default function Entry() {
   const db = useSQLiteContext();
   const { sid, fid, cat, worker, tx } = useIds();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const [amount, setAmount] = useState<string>();
   const [note, setNote] = useState<string>();
   const [at, setAt] = useState<string>();
@@ -97,7 +98,12 @@ export default function Entry() {
           ? "Đã cập nhật khoản " + what
           : `Đã ghi ${what} ${money(n)} ${who ? `cho ${who}` : `(${category.name})`}`,
       );
-      router.dismissTo(`/season/${sid}/farm/${fid}`);
+      // Trả công từ trang công thì quay lại Báo cáo công
+      router.dismissTo(
+        from === "work"
+          ? `/season/${sid}/farm/${fid}/work-report`
+          : `/season/${sid}/farm/${fid}`,
+      );
     } catch (e) {
       saving.current = false;
       Alert.alert("Chưa lưu được", String(e));

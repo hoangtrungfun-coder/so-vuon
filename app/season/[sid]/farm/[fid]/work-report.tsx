@@ -52,7 +52,7 @@ export default function WorkReport() {
         />
         {advanced > 0 && (
           <Row
-            label="↳ Bao gồm đã ứng ›"
+            label="↳ Đã ứng ›"
             amount={advanced}
             color={C.chi}
             noSign

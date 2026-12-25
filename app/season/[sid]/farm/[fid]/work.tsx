@@ -52,9 +52,7 @@ export default function Work() {
           amount={earned}
         />
         <Row label="Đã trả" amount={paid} color={C.chi} />
-        {due < 0 && (
-          <Row label="↳ Bao gồm đã ứng" amount={-due} color={C.chi} noSign />
-        )}
+        {due < 0 && <Row label="↳ Đã ứng" amount={-due} color={C.chi} noSign />}
         <Row label="Còn phải trả" amount={Math.max(due, 0)} color={C.green} />
       </Group>
       {!!data.labor && (
@@ -64,7 +62,7 @@ export default function Work() {
           big
           onPress={() =>
             router.push(
-              `/season/${sid}/farm/${fid}/entry?cat=${data.labor!.id}&worker=${worker}`,
+              `/season/${sid}/farm/${fid}/entry?cat=${data.labor!.id}&worker=${worker}&from=work`,
             )
           }
         />

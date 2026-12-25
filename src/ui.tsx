@@ -219,7 +219,10 @@ export function Group({
   color,
   noSign,
   children,
+  action,
 }: {
+  /** Nút nhỏ ở góc phải tiêu đề */
+  action?: ReactNode;
   title: string;
   total?: number;
   color?: string;
@@ -229,13 +232,18 @@ export function Group({
 }) {
   return (
     <View style={s.group}>
-      <View style={s.groupHead}>
+      <View
+        style={[
+          s.groupHead,
+          !!action && { alignItems: "center", paddingVertical: 4 },
+        ]}>
         <Text style={s.groupTitle}>{title}</Text>
         {!!total && (
           <Text style={[s.groupTitle, { flex: 0, color }]}>
             {signed(total, color, noSign)}
           </Text>
         )}
+        {action}
       </View>
       {children}
     </View>

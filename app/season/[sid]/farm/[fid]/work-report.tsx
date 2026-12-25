@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 import {
   getSeasons,
   getWorkSummary,
@@ -70,7 +70,17 @@ export default function WorkReport() {
         <Text style={{ fontSize: 16 }}>Chưa chấm công ngày nào.</Text>
       )}
       {data.list.map((w) => (
-        <Group key={w.id} title={w.name}>
+        <Group
+          key={w.id}
+          title={w.name}
+          action={
+            <Btn
+              link
+              color={C.thu}
+              label="Xem chi tiết"
+              onPress={() => router.push(`${base}/work?worker=${w.id}`)}
+            />
+          }>
           <GroupItem>
             <Row
               label={w.due < 0 ? "Đã ứng" : "Còn phải trả"}
@@ -81,15 +91,6 @@ export default function WorkReport() {
               color={w.due < 0 ? C.chi : C.green}
               noSign
             />
-            <View style={{ paddingHorizontal: 14, marginTop: -15 }}>
-              <Btn
-                link
-                center
-                color={C.thu}
-                label="Xem chi tiết"
-                onPress={() => router.push(`${base}/work?worker=${w.id}`)}
-              />
-            </View>
           </GroupItem>
         </Group>
       ))}

@@ -1,6 +1,8 @@
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import {
+  getWorkSummary,
+  unpaid,
   getSeasons,
   getTx,
   setSetting,
@@ -25,6 +27,7 @@ export default function FarmHome() {
           fid,
         ),
         list: await getTx(d, sid, fid),
+        unpaid: unpaid(await getWorkSummary(d, sid, fid)),
       };
     },
     [sid, fid],
@@ -47,6 +50,10 @@ export default function FarmHome() {
         onPress={() => router.push(`${base}/pick?type=income`)}
       />
       <Btn
+        label="Chấm công"
+        onPress={() => router.push(`${base}/work-report`)}
+      />
+      <Btn
         label="Báo cáo vườn"
         onPress={() => router.push(`/season/${sid}/report?farm=${fid}`)}
       />
@@ -59,6 +66,7 @@ export default function FarmHome() {
         <Row label="Tổng chi" amount={sum.expense} color={C.chi} />
         <Row label="Tổng thu" amount={sum.income} color={C.thu} />
         <Row label="Chênh lệch" amount={sum.balance} color={C.green} />
+        <Row label="Công chưa trả" amount={data.unpaid} />
       </Group>
 
       {data.list.length > 0 && (

@@ -30,7 +30,7 @@ export default function Settings() {
     confirm("Xoá toàn bộ dữ liệu?", "Không thể lấy lại.", async () => {
       // Xoá bảng con trước, rồi tạo lại như lần mở đầu tiên
       await db.execAsync(`
-        DROP TABLE allocations; DROP TABLE transactions; DROP TABLE settings;
+        DROP TABLE IF EXISTS attendance; DROP TABLE allocations; DROP TABLE transactions; DROP TABLE settings;
         DROP TABLE employees; DROP TABLE categories; DROP TABLE seasons; DROP TABLE farms;
         PRAGMA user_version = 0;
       `);

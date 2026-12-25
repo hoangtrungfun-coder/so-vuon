@@ -1,0 +1,105 @@
+import { router } from "expo-router";
+import { Text } from "react-native";
+import {
+  Attendance,
+  getSeasons,
+  getTx,
+  pay,
+  useIds,
+  useQuery,
+  Worker,
+} from "../../../../../src/db";
+import { money } from "../../../../../src/format";
+import { Btn, C, Group, GroupItem, Row, Screen } from "../../../../../src/ui";
+
+/** Công của một người tại vườn đang xem trong mùa vụ */
+export default function Work() {
+  const { sid, fid, worker } = useIds();
+  const [data] = useQuery(
+    async (d) => ({
+      season: (await getSeasons(d)).find((s) => s.id === sid),
+      person: await d.getFirstAsync<Worker>(
+        "SELECT * FROM employees WHERE id=?",
+        worker!,
+      ),
+      labor: await d.getFirstAsync<{ id: number }>(
+        "SELECT id FROM categories WHERE is_labor=1",
+      ),
+      days: await d.getAllAsync<Attendance>(
+        `SELECT a.*, f.name AS farm FROM attendance a JOIN farms f ON f.id = a.farm_id
+       WHERE a.season_id=? AND a.employee_id=? AND a.farm_id=? ORDER BY a.work_date DESC`,
+        sid,
+        worker!,
+        fid,
+      ),
+      paid: (await getTx(d, sid, fid)).filter((t) => t.employee_id === worker),
+    }),
+    [sid, fid, worker],
+  );
+  if (!data) return null;
+
+  const sum = (type: "day" | "kg") =>
+    data.days.filter((a) => a.type === type).reduce((s, a) => s + a.qty, 0);
+  const earned = data.days.reduce((s, a) => s + pay(a), 0);
+  const paid = data.paid.reduce((s, t) => s + t.amount, 0);
+  const due = earned - paid;
+
+  return (
+    <Screen title={data.person?.name ?? ""} sub={data.season?.name}>
+      <Group title="Tổng kết">
+        <Row
+          label={`Tiền công (${sum("day")} công, ${sum("kg")} kg)`}
+          amount={earned}
+        />
+        <Row label="Đã trả" amount={paid} />
+        <Row
+          label={due < 0 ? "Đã ứng" : "Còn phải trả"}
+          amount={Math.abs(due)}
+          color={C.green}
+        />
+      </Group>
+      {!!data.labor && (
+        <Btn
+          label="Trả công"
+          color={C.chi}
+          big
+          onPress={() =>
+            router.push(
+              `/season/${sid}/farm/${fid}/entry?cat=${data.labor!.id}&worker=${worker}`,
+            )
+          }
+        />
+      )}
+      {data.days.length === 0 && (
+        <Text style={{ fontSize: 16 }}>Chưa chấm công ngày nào.</Text>
+      )}
+      {data.days.length > 0 && (
+        <Group title="Ngày công">
+          {data.days.map((a) => (
+            <GroupItem key={a.id}>
+              <Row
+                at={a.work_date}
+                amount={pay(a)}
+                sub={`${a.type === "day" ? `${a.qty} công` : `${a.qty} kg`} × ${money(a.rate)}`}
+              />
+            </GroupItem>
+          ))}
+        </Group>
+      )}
+      {data.paid.length > 0 && (
+        <Group title="Đã trả">
+          {data.paid.map((t) => (
+            <GroupItem key={t.id}>
+              <Row
+                at={t.occurred_at}
+                amount={t.amount}
+                color={C.chi}
+                sub={t.note ?? undefined}
+              />
+            </GroupItem>
+          ))}
+        </Group>
+      )}
+    </Screen>
+  );
+}

@@ -174,10 +174,10 @@ export const C: Record<
 
 /** Cỡ chữ dùng chung */
 export const F = {
-  time: 13,
+  time: 14,
   hint: 14,
   body: 16,
-  row: 17,
+  row: 16,
   heading: 18,
   button: 16,
   input: 16,

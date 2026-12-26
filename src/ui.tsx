@@ -109,22 +109,37 @@ export function Screen({
         {back && <Btn label="← Quay lại" small onPress={() => router.back()} />}
         {draft === null ? (
           <View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: S.md }}>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: S.md }}>
               <Text style={[s.title, { flex: 1 }]}>{title}</Text>
-              {!!onRename && <Btn link label="Sửa" onPress={() => setDraft(title)} />}
+              {!!onRename && (
+                <Btn link label="Sửa" onPress={() => setDraft(title)} />
+              )}
             </View>
             {!!sub && <Text style={s.sub}>{sub}</Text>}
           </View>
         ) : (
           <>
-            <Field label="Tên" value={draft} onChangeText={setDraft} autoFocus />
-            <Actions label="Lưu" onConfirm={saveName} onCancel={() => setDraft(null)} />
+            <Field
+              label="Tên"
+              value={draft}
+              onChangeText={setDraft}
+              autoFocus
+            />
+            <Actions
+              label="Lưu"
+              onConfirm={saveName}
+              onCancel={() => setDraft(null)}
+            />
           </>
         )}
         {children}
       </ScrollView>
       {!!toast && (
-        <View style={s.toast} accessibilityLiveRegion="polite" pointerEvents="none">
+        <View
+          style={s.toast}
+          accessibilityLiveRegion="polite"
+          pointerEvents="none">
           <Text style={s.toastText}>✓ {toast}</Text>
         </View>
       )}
@@ -189,7 +204,10 @@ export function Btn({
   );
 }
 
-export const Field = ({ label, ...props }: { label: string } & TextInputProps) => (
+export const Field = ({
+  label,
+  ...props
+}: { label: string } & TextInputProps) => (
   <View style={{ gap: S.xs }}>
     <Text style={s.sub}>{label}</Text>
     <TextInput {...props} accessibilityLabel={label} style={s.input} />
@@ -331,7 +349,12 @@ export function DateField({
           onPress={() => setOpen(!open)}
         />
         {open && (
-          <View style={{ backgroundColor: C.white, borderRadius: R.lg, padding: S.sm }}>
+          <View
+            style={{
+              backgroundColor: C.white,
+              borderRadius: R.lg,
+              padding: S.sm,
+            }}>
             <DateTimePicker
               value={parse(value)}
               {...range}

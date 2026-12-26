@@ -23,6 +23,7 @@ import {
   GroupItem,
   Row,
   Screen,
+  S,
 } from "../../../../../src/ui";
 
 type Mode = "day" | "kg";
@@ -176,7 +177,7 @@ export default function AttendanceScreen() {
       sub={[worker ? workers[0]?.name : null, data.season.name]
         .filter(Boolean)
         .join(", ")}>
-      <View style={{ flexDirection: "row", gap: 10 }}>
+      <View style={{ flexDirection: "row", gap: S.ms }}>
         {(["day", "kg"] as const).map((m) => (
           <View key={m} style={{ flex: 1 }}>
             <Btn
@@ -233,10 +234,10 @@ export default function AttendanceScreen() {
             title={w.name}
             total={pay({ qty: v.amount, rate: v.rate })}>
             <GroupItem>
-              <View style={{ padding: 10, gap: 8 }}>
+              <View style={{ padding: S.ms, gap: S.sm }}>
                 {mode === "day" ? (
                   <>
-                    <View style={{ flexDirection: "row", gap: 8 }}>
+                    <View style={{ flexDirection: "row", gap: S.sm }}>
                       {CHOICES.map((c) => (
                         <View key={c.value} style={{ flex: 1 }}>
                           <Btn

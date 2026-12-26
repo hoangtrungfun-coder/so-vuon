@@ -19,6 +19,7 @@ import {
   DateField,
   Field,
   Screen,
+  S,
 } from "../../../../../src/ui";
 
 const QUICK = [500000, 1000000, 1500000, 2000000, 3000000, 5000000];
@@ -124,7 +125,7 @@ export default function Entry() {
           flexDirection: "row",
           flexWrap: "wrap",
           justifyContent: "space-between",
-          rowGap: 10,
+          rowGap: S.ms,
         }}>
         {quickMaps.map((q) => (
           <View key={q} style={{ width: "48.5%" }}>

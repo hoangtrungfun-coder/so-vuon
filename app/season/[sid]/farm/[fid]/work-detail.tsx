@@ -10,7 +10,16 @@ import {
   useQuery,
 } from "../../../../../src/db";
 import { money, showWhen } from "../../../../../src/format";
-import { F, Btn, C, Group, GroupItem, Row, Screen, S } from "../../../../../src/ui";
+import {
+  F,
+  Btn,
+  C,
+  Group,
+  GroupItem,
+  Row,
+  Screen,
+  S,
+} from "../../../../../src/ui";
 
 const TITLES: Record<string, string> = {
   earned: "Tiền công",
@@ -50,13 +59,19 @@ export default function WorkDetail() {
   const total = people.reduce((s, w) => s + amountOf(w), 0);
   // Dấu − chỉ dùng cho tiền đã trả
   const color =
-    type === "paid" || type === "advance" ? C.chi : type === "due" ? C.green : undefined;
+    type === "paid" || type === "advance"
+      ? C.chi
+      : type === "due"
+        ? C.green
+        : undefined;
   const noSign = type !== "paid";
 
   return (
     <Screen title={TITLES[type]} sub={data.season?.name}>
       <Row label="Tổng cộng" amount={total} color={color} noSign={noSign} />
-      {people.length === 0 && <Text style={{ fontSize: F.body }}>Chưa có dữ liệu.</Text>}
+      {people.length === 0 && (
+        <Text style={{ fontSize: F.body }}>Chưa có dữ liệu.</Text>
+      )}
       {people.map((w) => (
         <Group
           key={w.id}

@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useRef, useState } from "react";
@@ -22,6 +21,7 @@ import {
   Screen,
   S,
   F,
+  Icon,
 } from "../../../../../src/ui";
 
 const QUICK = [500000, 1000000, 1500000, 2000000, 3000000, 5000000];
@@ -122,11 +122,7 @@ export default function Entry() {
   const quickMaps = category.is_labor ? QUICK : BIGQUICK;
   return (
     <Screen
-      icon={
-        data.worker ? (
-          <Ionicons name="person" size={F.title} color={C.coffee} />
-        ) : null
-      }
+      icon={data.worker ? <Icon name="worker" size={F.title} /> : null}
       title={data.worker?.name ?? category.name}
       sub={data.worker ? `${category.name}, ${season.name}` : season.name}>
       <View

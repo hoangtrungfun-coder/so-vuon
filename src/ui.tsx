@@ -160,14 +160,37 @@ export const THEMES = {
   },
 };
 /** Biểu tượng đứng trước tên người làm và tên vườn */
-export const ICON = { farm: "🌳" };
+type IconProps = { size: number; color: string };
 
-/** Tên người làm kèm icon; size nên bằng cỡ chữ của tên. Đặt bên trong <Text> */
-export const person = (name: string, size = F.row) => (
+/** Muốn đổi hay thêm icon thì chỉ sửa ở đây */
+const ICONS = {
+  worker: (p: IconProps) => <Ionicons name="person" {...p} />,
+  farm: (p: IconProps) => <Text style={{ fontSize: p.size }}>🌳</Text>,
+};
+export type IconName = keyof typeof ICONS;
+
+export function Icon({
+  name,
+  size = F.row,
+  color = C.coffee,
+}: {
+  name: IconName;
+  size?: number;
+  color?: string;
+}) {
+  return ICONS[name]({ size, color });
+}
+
+/** Tên kèm icon; size nên bằng cỡ chữ của tên. Đặt bên trong <Text> */
+const withIcon = (icon: IconName, name: string, size?: number) => (
   <>
-    <Ionicons name="person" size={size} color={C.coffee} /> {name}
+    <Icon name={icon} size={size} /> {name}
   </>
 );
+export const person = (name: string, size?: number) =>
+  withIcon("worker", name, size);
+export const farmName = (name: string, size?: number) =>
+  withIcon("farm", name, size);
 
 export type ThemeId = keyof typeof THEMES;
 

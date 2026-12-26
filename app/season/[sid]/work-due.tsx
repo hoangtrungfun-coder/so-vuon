@@ -8,7 +8,7 @@ import {
   useIds,
   useQuery,
 } from "../../../src/db";
-import { F, C, Group, GroupItem, Row, Screen, ICON } from "../../../src/ui";
+import { F, C, Group, GroupItem, Row, Screen, farmName } from "../../../src/ui";
 
 /** Công chưa trả của cả mùa vụ, gom theo vườn */
 export default function WorkDue() {
@@ -38,7 +38,7 @@ export default function WorkDue() {
         <Text style={{ fontSize: F.body }}>Không còn nợ công.</Text>
       )}
       {data.farms.map((f) => (
-        <Group key={f.id} title={`${ICON.farm} ${f.name}`}>
+        <Group key={f.id} title={farmName(f.name, F.groupTitle)}>
           <GroupItem>
             <Row
               label="Chi tiết ›"

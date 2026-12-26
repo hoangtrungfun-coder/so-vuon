@@ -38,7 +38,11 @@ export default function Worker() {
   return (
     <Screen title="Chọn Công" sub="Trả công cho ai?">
       {name === null ? (
-        <Btn add label="＋ Công" onPress={() => setName("")} />
+        <Btn
+          add
+          label={<>＋ {person("Công", F.button)}</>}
+          onPress={() => setName("")}
+        />
       ) : (
         <>
           <Field

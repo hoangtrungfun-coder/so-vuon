@@ -10,7 +10,17 @@ import {
   View,
 } from "react-native";
 import { Category, useIds, useQuery } from "../../../../../src/db";
-import { F, Actions, Btn, C, Field, Screen, S, R } from "../../../../../src/ui";
+import {
+  F,
+  Actions,
+  Btn,
+  C,
+  Field,
+  Screen,
+  S,
+  R,
+  person,
+} from "../../../../../src/ui";
 
 /** Trượt sang trái để lộ nút Xóa */
 function SwipeRow({
@@ -111,7 +121,10 @@ export default function Pick() {
       <View style={{ rowGap: S.ms }}>
         {list?.map((c) => {
           const button = (
-            <Btn label={c.name} onPress={() => go(c.id, c.is_labor)} />
+            <Btn
+              label={c.is_labor ? person(c.name, F.button) : c.name}
+              onPress={() => go(c.id, c.is_labor)}
+            />
           );
           // Công có luồng riêng nên không cho xoá
           return (

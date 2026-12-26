@@ -19,8 +19,8 @@ import {
   GroupItem,
   Row,
   Screen,
-  ICON,
   person,
+  Icon,
 } from "../../../../../src/ui";
 
 export default function FarmHome() {
@@ -49,7 +49,7 @@ export default function FarmHome() {
   const base = `/season/${sid}/farm/${fid}` as const;
   return (
     <Screen
-      icon={ICON.farm}
+      icon={<Icon name="farm" size={F.title} />}
       title={data.farm?.name ?? ""}
       sub={data.season?.name}
       onRename={async (value) => {
@@ -73,7 +73,10 @@ export default function FarmHome() {
         big
         onPress={() => router.push(`${base}/pick?type=income`)}
       />
-      <Btn label="Công" onPress={() => router.push(`${base}/work-report`)} />
+      <Btn
+        label={person("Công", F.button)}
+        onPress={() => router.push(`${base}/work-report`)}
+      />
       {/* <Btn
         label="Báo cáo vườn"
         onPress={() => router.push(`/season/${sid}/report?farm=${fid}`)}

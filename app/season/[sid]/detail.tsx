@@ -11,8 +11,8 @@ import {
   Row,
   Screen,
   S,
-  ICON,
   person,
+  farmName,
 } from "../../../src/ui";
 
 export default function Detail() {
@@ -30,12 +30,14 @@ export default function Detail() {
   const items = data.list.filter((t) => t.type === type);
   const sum = items.reduce((s, t) => s + t.amount, 0);
   const title = income ? "Chi tiết thu" : "Chi tiết chi";
-  const subtitle = [
-    farm && items[0] ? `${ICON.farm} ${items[0].farm}` : null,
-    data.season?.name,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const subtitle =
+    farm && items[0] ? (
+      <>
+        {farmName(items[0].farm, F.body)}, {data.season?.name}
+      </>
+    ) : (
+      data.season?.name
+    );
   return (
     <Screen title={title} sub={subtitle}>
       <Row
@@ -57,7 +59,7 @@ export default function Detail() {
         ).map((g) => (
           <Group
             key={g.id}
-            title={`${ICON.farm} ${g.name}`}
+            title={farmName(g.name, F.groupTitle)}
             total={g.total}
             color={color}>
             <View style={{ padding: S.ms }}>
@@ -103,9 +105,16 @@ export default function Detail() {
                   <GroupItem key={t.id}>
                     <Row
                       at={t.occurred_at}
-                      sub={[farm ? null : `${ICON.farm} ${t.farm}`, t.note]
-                        .filter(Boolean)
-                        .join("\n")}
+                      sub={
+                        farm ? (
+                          (t.note ?? undefined)
+                        ) : (
+                          <>
+                            {farmName(t.farm, F.body)}
+                            {t.note ? `\n${t.note}` : ""}
+                          </>
+                        )
+                      }
                       amount={t.amount}
                       color={color}
                     />

@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Alert, Text } from "react-native";
@@ -21,6 +20,7 @@ import {
   GroupItem,
   Row,
   Screen,
+  Icon,
 } from "../../../../../src/ui";
 
 /** Công của một người tại vườn đang xem trong mùa vụ */
@@ -85,7 +85,7 @@ export default function Work() {
         reload();
         return true;
       }}
-      icon={<Ionicons name="person" size={F.title} color={C.coffee} />}
+      icon={<Icon name="worker" size={F.title} />}
       title={data.person?.name ?? ""}
       sub={data.season?.name}>
       <Group title="Tổng kết">

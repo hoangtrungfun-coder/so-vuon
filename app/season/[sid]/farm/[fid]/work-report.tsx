@@ -20,8 +20,8 @@ import {
   GroupItem,
   Row,
   Screen,
-  ICON,
   person,
+  farmName,
 } from "../../../../../src/ui";
 
 export default function WorkReport() {
@@ -59,7 +59,11 @@ export default function WorkReport() {
   return (
     <Screen
       title="Báo cáo Công"
-      sub={`${ICON.farm} ${data.farm?.name}, ${data.season?.name}`}>
+      sub={
+        <>
+          {farmName(data.farm?.name ?? "", F.body)}, {data.season?.name}
+        </>
+      }>
       <Group title="Tổng quan">
         <Row
           label="Tổng số Công"
@@ -106,7 +110,11 @@ export default function WorkReport() {
         onPress={() => router.push(`${base}/attendance`)}
       />
       {name === null ? (
-        <Btn add label="＋ Công" onPress={() => setName("")} />
+        <Btn
+          add
+          label={<>＋ {person("Công", F.button)}</>}
+          onPress={() => setName("")}
+        />
       ) : (
         <>
           <Field

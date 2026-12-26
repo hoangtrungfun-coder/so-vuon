@@ -215,7 +215,7 @@ export default function AttendanceScreen() {
         />
       )}
       {/* {name === null ? (
-        <Btn add label="＋ Công" onPress={() => setName("")} />
+        <Btn add label={<>＋ {person("Công", F.button)}</>} onPress={() => setName("")} />
       ) : (
         <>
           <Field
@@ -232,7 +232,7 @@ export default function AttendanceScreen() {
         </>
       )} */}
       {mode === "day" && !worker && workers.length > 0 && (
-        <Btn add label="＋ 1 Công cho tất cả" onPress={allOneDay} />
+        <Btn add label="＋ 1 công cho mọi người" onPress={allOneDay} />
       )}
       {workers.map((w) => {
         const v = view(w);

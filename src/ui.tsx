@@ -511,7 +511,6 @@ export function Row({
               {
                 fontWeight: "700",
                 color: color ?? C.ink,
-                textDecorationLine: "underline",
               },
             ]}>
             {value ?? signed(amount, color, noSign)} ›

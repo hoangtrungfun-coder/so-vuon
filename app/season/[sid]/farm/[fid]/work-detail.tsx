@@ -77,15 +77,20 @@ export default function WorkDetail() {
         <Text style={{ fontSize: F.body }}>Chưa có dữ liệu.</Text>
       )}
       {type === "due" && people.length > 0 && (
-        <Text style={{ fontSize: F.hint, fontStyle: "italic", color: C.soft }}>
-          Ấn vào số tiền còn phải trả để chi trả cho số tiền đó
+        <Text
+          style={{
+            fontSize: F.body,
+            paddingTop: S.xl,
+            fontStyle: "italic",
+            color: C.green,
+          }}>
+          * Ấn vào số tiền còn phải trả để chi trả cho số tiền đó.
         </Text>
       )}
       {people.map((w) => (
         <Group
           key={w.id}
           title={person(w.name, F.groupTitle)}
-          total={amountOf(w)}
           color={color}
           noSign={noSign}>
           {type === "earned" &&

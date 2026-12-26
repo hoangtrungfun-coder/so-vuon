@@ -96,6 +96,16 @@ export default function Work() {
         <Row label="Đã trả" amount={paid} color={C.chi} />
         {due < 0 && <Row label="↳ Đã ứng" amount={-due} color={C.chi} noSign />}
         <Row label="Còn phải trả" amount={Math.max(due, 0)} color={C.green} />
+        <Row
+          label="Còn phải trả"
+          amount={due}
+          color={C.green}
+          onAmountPress={() =>
+            router.push(
+              `/season/${sid}/farm/${fid}/entry?cat=${data.labor!.id}&worker=${worker}&amount=${due}&from=due`,
+            )
+          }
+        />
       </Group>
 
       {!!data.labor && (

@@ -11,6 +11,7 @@ import {
 } from "../../../../../src/db";
 import {
   F,
+  S,
   Actions,
   Field,
   Btn,
@@ -126,8 +127,14 @@ export default function WorkReport() {
         <Text style={{ fontSize: F.body }}>Chưa có Công nào.</Text>
       )}
       {data.list.some((w) => w.due > 0) && (
-        <Text style={{ fontSize: F.hint, fontStyle: "italic", color: C.soft }}>
-          Ấn vào số tiền còn phải trả để chi trả cho số tiền đó
+        <Text
+          style={{
+            fontSize: F.body,
+            paddingTop: S.xl,
+            fontStyle: "italic",
+            color: C.green,
+          }}>
+          * Ấn vào số tiền còn phải trả để chi trả cho số tiền đó.
         </Text>
       )}
       {data.list.map((w) => (

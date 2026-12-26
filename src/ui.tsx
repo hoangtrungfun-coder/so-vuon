@@ -19,9 +19,11 @@ import { money, parse, showDate, showWhen, toDay, toMinute } from "./format";
 
 export const C = {
   coffee: "#7A5236",
-  green: "#2F5D3A",
-  chi: "#9A3B1F",
-  thu: "#1F5F8B",
+  green: "#1B6B5C",
+  chi: "#B4501E",
+  thu: "#15616D",
+  // chi: "#B23A48",
+  // thu: "#1B6B5C",
   ink: "#1D2A1F",
   soft: "#4D5A4F",
   line: "#DDE4DA",

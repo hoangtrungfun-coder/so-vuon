@@ -198,7 +198,7 @@ export default function AttendanceScreen() {
           setDrafts({});
         }}
       />
-      {mode === "kg" && (
+      {!worker && mode === "kg" && (
         <Field
           label="Giá mỗi kg (đồng)"
           keyboardType="number-pad"

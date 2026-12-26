@@ -99,12 +99,16 @@ export default function Entry() {
           ? "Đã cập nhật khoản " + what
           : `Đã ghi ${what} ${money(n)} ${who ? `cho ${who}` : `(${category.name})`}`,
       );
-      // Trả công từ trang công thì quay lại Báo cáo công
-      router.dismissTo(
-        from === "work"
-          ? `/season/${sid}/farm/${fid}/work-report`
-          : `/season/${sid}/farm/${fid}`,
-      );
+      const farm = `/season/${sid}/farm/${fid}` as const;
+      if (from === "work") {
+        // Dựng lại đường đi: mùa vụ → vườn → Báo cáo công, để "Quay lại" không đi vòng.
+        // Trang mùa vụ luôn có sẵn trong lịch sử, còn trang vườn thì chưa chắc.
+        router.dismissTo(`/season/${sid}`);
+        router.push(farm);
+        router.push(`${farm}/work-report`);
+      } else {
+        router.dismissTo(farm);
+      }
     } catch (e) {
       saving.current = false;
       Alert.alert("Chưa lưu được", String(e));

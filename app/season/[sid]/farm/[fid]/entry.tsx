@@ -20,6 +20,8 @@ import {
   Field,
   Screen,
   S,
+  person,
+  F,
 } from "../../../../../src/ui";
 
 const QUICK = [500000, 1000000, 1500000, 2000000, 3000000, 5000000];
@@ -28,7 +30,11 @@ const BIGQUICK = [5000000, 10000000, 15000000, 20000000, 30000000, 50000000];
 export default function Entry() {
   const db = useSQLiteContext();
   const { sid, fid, cat, worker, tx } = useIds();
-  const { from } = useLocalSearchParams<{ from?: string }>();
+  // from: mở từ trang công, lưu xong thì quay lại đúng trang đó
+  const { from, amount: preset } = useLocalSearchParams<{
+    from?: string;
+    amount?: string;
+  }>();
   const [amount, setAmount] = useState<string>();
   const [note, setNote] = useState<string>();
   const [at, setAt] = useState<string>();
@@ -64,7 +70,7 @@ export default function Entry() {
     at ??
     old?.occurred_at ??
     (season.end_date ? `${season.end_date}T12:00` : toMinute(new Date()));
-  const value = amount ?? String(old?.amount ?? "");
+  const value = amount ?? String(old?.amount ?? preset ?? "");
   const memo = note ?? old?.note ?? "";
   const color = category.type === "income" ? C.thu : C.chi;
 
@@ -99,16 +105,8 @@ export default function Entry() {
           ? "Đã cập nhật khoản " + what
           : `Đã ghi ${what} ${money(n)} ${who ? `cho ${who}` : `(${category.name})`}`,
       );
-      const farm = `/season/${sid}/farm/${fid}` as const;
-      if (from === "work") {
-        // Dựng lại đường đi: mùa vụ → vườn → Báo cáo công, để "Quay lại" không đi vòng.
-        // Trang mùa vụ luôn có sẵn trong lịch sử, còn trang vườn thì chưa chắc.
-        router.dismissTo(`/season/${sid}`);
-        router.push(farm);
-        router.push(`${farm}/work-report`);
-      } else {
-        router.dismissTo(farm);
-      }
+      if (from) router.back();
+      else router.dismissTo(`/season/${sid}/farm/${fid}`);
     } catch (e) {
       saving.current = false;
       Alert.alert("Chưa lưu được", String(e));
@@ -123,7 +121,9 @@ export default function Entry() {
 
   const quickMaps = category.is_labor ? QUICK : BIGQUICK;
   return (
-    <Screen title={category.name} sub={data.worker?.name ?? season.name}>
+    <Screen
+      title={category.name}
+      sub={data.worker ? person(data.worker.name, F.body) : season.name}>
       <View
         style={{
           flexDirection: "row",

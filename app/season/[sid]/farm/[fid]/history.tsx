@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Text } from "react-native";
 import { getTx, useIds, useQuery } from "../../../../../src/db";
 import { plain, showDate } from "../../../../../src/format";
-import { F, Btn, C, Field, Row, Screen } from "../../../../../src/ui";
+import { F, Btn, C, Field, Row, Screen, person } from "../../../../../src/ui";
 
 const FILTERS = [
   ["", "Tất cả"],
@@ -48,12 +48,22 @@ export default function History() {
       {shown?.map((t) => (
         <Row
           key={t.id}
-          label={[t.category, t.employee].filter(Boolean).join(": ")}
+          label={
+            t.employee ? (
+              <>
+                {t.category}: {person(t.employee)}
+              </>
+            ) : (
+              t.category
+            )
+          }
           at={t.occurred_at}
           sub={t.note ?? undefined}
           amount={t.amount}
           color={t.type === "income" ? C.thu : C.chi}
-          onPress={() => router.push(`/season/${sid}/farm/${fid}/entry?tx=${t.id}`)}
+          onPress={() =>
+            router.push(`/season/${sid}/farm/${fid}/entry?tx=${t.id}`)
+          }
         />
       ))}
     </Screen>

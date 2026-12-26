@@ -4,7 +4,15 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import { Employee, useIds, useQuery } from "../../../../../src/db";
 import { plain } from "../../../../../src/format";
-import { Actions, Btn, C, Field, Screen } from "../../../../../src/ui";
+import {
+  Actions,
+  Btn,
+  C,
+  Field,
+  Screen,
+  person,
+  F,
+} from "../../../../../src/ui";
 
 export default function Worker() {
   const db = useSQLiteContext();
@@ -50,7 +58,11 @@ export default function Worker() {
       {list
         ?.filter((e) => plain(e.name).includes(plain(search)))
         .map((e) => (
-          <Btn key={e.id} label={e.name} onPress={() => go(e.id)} />
+          <Btn
+            key={e.id}
+            label={person(e.name, F.button)}
+            onPress={() => go(e.id)}
+          />
         ))}
     </Screen>
   );

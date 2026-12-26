@@ -19,6 +19,8 @@ import {
   GroupItem,
   Row,
   Screen,
+  ICON,
+  person,
 } from "../../../../../src/ui";
 
 export default function WorkReport() {
@@ -33,6 +35,9 @@ export default function WorkReport() {
         fid,
       ),
       list: await getWorkSummary(d, sid, fid),
+      labor: await d.getFirstAsync<{ id: number }>(
+        "SELECT id FROM categories WHERE is_labor=1",
+      ),
     }),
     [sid, fid],
   );
@@ -51,7 +56,9 @@ export default function WorkReport() {
   const advanced = data.list.reduce((s, w) => s + Math.max(-w.due, 0), 0);
 
   return (
-    <Screen title="Báo cáo Công" sub={`${data.farm?.name}, ${data.season?.name}`}>
+    <Screen
+      title="Báo cáo Công"
+      sub={`${ICON.farm} ${data.farm?.name}, ${data.season?.name}`}>
       <Group title="Tổng quan">
         <Row
           label="Tổng số Công"
@@ -101,18 +108,32 @@ export default function WorkReport() {
         <Btn add label="＋ Công" onPress={() => setName("")} />
       ) : (
         <>
-          <Field label="Tên Công" value={name} onChangeText={setName} autoFocus />
-          <Actions label="Thêm" onConfirm={addWorker} onCancel={() => setName(null)} />
+          <Field
+            label="Tên Công"
+            value={name}
+            onChangeText={setName}
+            autoFocus
+          />
+          <Actions
+            label="Thêm"
+            onConfirm={addWorker}
+            onCancel={() => setName(null)}
+          />
         </>
       )}
 
       {data.list.length === 0 && (
         <Text style={{ fontSize: F.body }}>Chưa có Công nào.</Text>
       )}
+      {data.list.some((w) => w.due > 0) && (
+        <Text style={{ fontSize: F.hint, fontStyle: "italic", color: C.soft }}>
+          Ấn vào số tiền còn phải trả để chi trả cho số tiền đó
+        </Text>
+      )}
       {data.list.map((w) => (
         <Group
           key={w.id}
-          title={w.name}
+          title={person(w.name, F.groupTitle)}
           action={
             <Btn
               link
@@ -129,6 +150,14 @@ export default function WorkReport() {
               amount={Math.abs(w.due)}
               color={w.due < 0 ? C.chi : C.green}
               noSign
+              onAmountPress={
+                w.due > 0 && data.labor
+                  ? () =>
+                      router.push(
+                        `${base}/entry?cat=${data.labor!.id}&worker=${w.id}&amount=${w.due}&from=due`,
+                      )
+                  : undefined
+              }
             />
           </GroupItem>
         </Group>

@@ -11,6 +11,8 @@ import {
   Row,
   Screen,
   S,
+  ICON,
+  person,
 } from "../../../src/ui";
 
 export default function Detail() {
@@ -28,7 +30,10 @@ export default function Detail() {
   const items = data.list.filter((t) => t.type === type);
   const sum = items.reduce((s, t) => s + t.amount, 0);
   const title = income ? "Chi tiết thu" : "Chi tiết chi";
-  const subtitle = [farm ? items[0]?.farm : null, data.season?.name]
+  const subtitle = [
+    farm && items[0] ? `${ICON.farm} ${items[0].farm}` : null,
+    data.season?.name,
+  ]
     .filter(Boolean)
     .join(", ");
   return (
@@ -50,7 +55,11 @@ export default function Detail() {
           (t) => t.farm_id,
           (t) => t.farm,
         ).map((g) => (
-          <Group key={g.id} title={g.name} total={g.total} color={color}>
+          <Group
+            key={g.id}
+            title={`${ICON.farm} ${g.name}`}
+            total={g.total}
+            color={color}>
             <View style={{ padding: S.ms }}>
               <Btn
                 label="Chi tiết"
@@ -77,7 +86,7 @@ export default function Detail() {
                   (t) => t.employee ?? "",
                 ).map((w) => (
                   <GroupItem key={w.id}>
-                    <Row label={w.name} amount={w.total} color={color}>
+                    <Row label={person(w.name)} amount={w.total} color={color}>
                       <Btn
                         link
                         label="Xem chi tiết"
@@ -94,7 +103,7 @@ export default function Detail() {
                   <GroupItem key={t.id}>
                     <Row
                       at={t.occurred_at}
-                      sub={[farm ? null : t.farm, t.note]
+                      sub={[farm ? null : `${ICON.farm} ${t.farm}`, t.note]
                         .filter(Boolean)
                         .join("\n")}
                       amount={t.amount}

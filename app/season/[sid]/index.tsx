@@ -24,6 +24,7 @@ import {
   Group,
   Row,
   Screen,
+  ICON,
 } from "../../../src/ui";
 
 export default function Farms() {
@@ -103,7 +104,7 @@ export default function Farms() {
       {data.farms.map((f) => (
         <Btn
           key={f.id}
-          label={f.name}
+          label={`${ICON.farm} ${f.name}`}
           color={C.coffee}
           big
           onPress={() => router.push(`/season/${sid}/farm/${f.id}`)}

@@ -1,6 +1,7 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Text } from "react-native";
 import { getSeasons, getTx, useIds, useQuery } from "../../../src/db";
-import { F, C, Group, GroupItem, Row, Screen } from "../../../src/ui";
+import { F, C, Group, GroupItem, Row, Screen, ICON } from "../../../src/ui";
 
 export default function Labor() {
   const { sid, farm, worker } = useIds();
@@ -16,7 +17,12 @@ export default function Labor() {
   const name = items[0]?.employee ?? "";
   const sum = items.reduce((s, t) => s + t.amount, 0);
   return (
-    <Screen title={name ? `Công: ${name}` : "Chi tiết công"} sub={data.season?.name}>
+    <Screen
+      icon={
+        name ? <Ionicons name="person" size={F.title} color={C.coffee} /> : null
+      }
+      title={name || "Chi tiết công"}
+      sub={data.season?.name}>
       {items.length === 0 ? (
         <Text style={{ fontSize: F.body }}>Chưa có khoản công nào.</Text>
       ) : (
@@ -25,7 +31,9 @@ export default function Labor() {
             <GroupItem key={t.id}>
               <Row
                 at={t.occurred_at}
-                sub={[farm ? null : t.farm, t.note].filter(Boolean).join("\n")}
+                sub={[farm ? null : `${ICON.farm} ${t.farm}`, t.note]
+                  .filter(Boolean)
+                  .join("\n")}
                 amount={t.amount}
                 color={C.chi}
               />

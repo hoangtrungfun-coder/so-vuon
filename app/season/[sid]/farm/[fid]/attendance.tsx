@@ -24,6 +24,8 @@ import {
   Row,
   Screen,
   S,
+  person,
+  F,
 } from "../../../../../src/ui";
 
 type Mode = "day" | "kg";
@@ -174,9 +176,15 @@ export default function AttendanceScreen() {
   return (
     <Screen
       title="Chấm công"
-      sub={[worker ? workers[0]?.name : null, data.season.name]
-        .filter(Boolean)
-        .join(", ")}>
+      sub={
+        worker ? (
+          <>
+            {person(workers[0]?.name ?? "", F.body)}, {data.season.name}
+          </>
+        ) : (
+          data.season.name
+        )
+      }>
       <View style={{ flexDirection: "row", gap: S.ms }}>
         {(["day", "kg"] as const).map((m) => (
           <View key={m} style={{ flex: 1 }}>
@@ -231,7 +239,7 @@ export default function AttendanceScreen() {
         return (
           <Group
             key={w.id}
-            title={w.name}
+            title={person(w.name, F.groupTitle)}
             total={pay({ qty: v.amount, rate: v.rate })}>
             <GroupItem>
               <View style={{ padding: S.lg, gap: S.sm }}>

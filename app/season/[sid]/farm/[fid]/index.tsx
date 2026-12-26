@@ -19,6 +19,8 @@ import {
   GroupItem,
   Row,
   Screen,
+  ICON,
+  person,
 } from "../../../../../src/ui";
 
 export default function FarmHome() {
@@ -47,6 +49,7 @@ export default function FarmHome() {
   const base = `/season/${sid}/farm/${fid}` as const;
   return (
     <Screen
+      icon={ICON.farm}
       title={data.farm?.name ?? ""}
       sub={data.season?.name}
       onRename={async (value) => {
@@ -127,7 +130,15 @@ export default function FarmHome() {
       {data.list.slice(0, 5).map((t) => (
         <Row
           key={t.id}
-          label={[t.category, t.employee].filter(Boolean).join(": ")}
+          label={
+            t.employee ? (
+              <>
+                {t.category}: {person(t.employee)}
+              </>
+            ) : (
+              t.category
+            )
+          }
           at={t.occurred_at}
           amount={t.amount}
           color={t.type === "income" ? C.thu : C.chi}

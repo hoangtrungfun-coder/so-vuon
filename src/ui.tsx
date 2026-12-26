@@ -1,3 +1,4 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSQLiteContext } from "expo-sqlite";
 import DateTimePicker, {
   DateTimePickerAndroid,
@@ -158,6 +159,16 @@ export const THEMES = {
     },
   },
 };
+/** Biểu tượng đứng trước tên người làm và tên vườn */
+export const ICON = { farm: "🌳" };
+
+/** Tên người làm kèm icon; size nên bằng cỡ chữ của tên. Đặt bên trong <Text> */
+export const person = (name: string, size = F.row) => (
+  <>
+    <Ionicons name="person" size={size} color={C.coffee} /> {name}
+  </>
+);
+
 export type ThemeId = keyof typeof THEMES;
 
 /** Màu chung cho mọi bộ */
@@ -298,13 +309,16 @@ function ThemePicker() {
 
 export function Screen({
   title,
+  icon,
   sub,
   back = true,
   onRename,
   children,
 }: {
   title: string;
-  sub?: string;
+  /** Biểu tượng trước tiêu đề, không nằm trong tên khi sửa */
+  icon?: ReactNode;
+  sub?: ReactNode;
   back?: boolean;
   /** Có thì hiện liên kết "Sửa" cạnh tiêu đề. Trả về false nếu chưa lưu được */
   onRename?: (name: string) => Promise<boolean>;
@@ -345,7 +359,11 @@ export function Screen({
           <View>
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: S.md }}>
-              <Text style={[s.title, { flex: 1 }]}>{title}</Text>
+              <Text style={[s.title, { flex: 1 }]}>
+                {icon}
+                {icon ? " " : ""}
+                {title}
+              </Text>
               {!!onRename && (
                 <Btn link label="Sửa" onPress={() => setDraft(title)} />
               )}
@@ -392,7 +410,7 @@ export function Btn({
   add,
   center,
 }: {
-  label: string;
+  label: ReactNode;
   onPress: () => void;
   color?: string;
   big?: boolean;
@@ -457,11 +475,12 @@ export function Row({
   color,
   noSign,
   onPress,
+  onAmountPress,
   children,
 }: {
-  label?: string;
+  label?: ReactNode;
   at?: string;
-  sub?: string;
+  sub?: ReactNode;
   amount?: number;
   /** Hiện chữ thay cho số tiền */
   value?: string;
@@ -469,6 +488,8 @@ export function Row({
   /** Không thêm dấu +/− trước số tiền */
   noSign?: boolean;
   onPress?: () => void;
+  /** Số tiền thành liên kết */
+  onAmountPress?: () => void;
   children?: ReactNode;
 }) {
   return (
@@ -479,9 +500,28 @@ export function Row({
         {!!sub && <Text style={s.sub}>{sub}</Text>}
         {children}
       </View>
-      <Text style={[s.rowText, { fontWeight: "600", color: color ?? C.ink }]}>
-        {value ?? signed(amount, color, noSign)}
-      </Text>
+      {onAmountPress ? (
+        <Pressable
+          accessibilityRole="link"
+          onPress={onAmountPress}
+          hitSlop={S.lg}>
+          <Text
+            style={[
+              s.rowText,
+              {
+                fontWeight: "700",
+                color: color ?? C.ink,
+                textDecorationLine: "underline",
+              },
+            ]}>
+            {value ?? signed(amount, color, noSign)} ›
+          </Text>
+        </Pressable>
+      ) : (
+        <Text style={[s.rowText, { fontWeight: "600", color: color ?? C.ink }]}>
+          {value ?? signed(amount, color, noSign)}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -521,7 +561,7 @@ export function Group({
 }: {
   /** Nút nhỏ ở góc phải tiêu đề */
   action?: ReactNode;
-  title: string;
+  title: ReactNode;
   total?: number;
   color?: string;
   /** Không thêm dấu +/− trước số tiền */

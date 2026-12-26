@@ -19,6 +19,7 @@ import {
   Row,
   Screen,
   S,
+  person,
 } from "../../../../../src/ui";
 
 const TITLES: Record<string, string> = {
@@ -40,6 +41,9 @@ export default function WorkDetail() {
         fid,
       ),
       paid: await getTx(d, sid, fid),
+      labor: await d.getFirstAsync<{ id: number }>(
+        "SELECT id FROM categories WHERE is_labor=1",
+      ),
     }),
     [sid, fid],
   );
@@ -72,10 +76,15 @@ export default function WorkDetail() {
       {people.length === 0 && (
         <Text style={{ fontSize: F.body }}>Chưa có dữ liệu.</Text>
       )}
+      {type === "due" && people.length > 0 && (
+        <Text style={{ fontSize: F.hint, fontStyle: "italic", color: C.soft }}>
+          Ấn vào số tiền còn phải trả để chi trả cho số tiền đó
+        </Text>
+      )}
       {people.map((w) => (
         <Group
           key={w.id}
-          title={w.name}
+          title={person(w.name, F.groupTitle)}
           total={amountOf(w)}
           color={color}
           noSign={noSign}>
@@ -108,6 +117,18 @@ export default function WorkDetail() {
             <GroupItem>
               <Row label="Tiền công" amount={w.earned} />
               <Row label="Đã trả" amount={w.paid} color={C.chi} />
+              {type === "due" && data.labor && (
+                <Row
+                  label="Còn phải trả"
+                  amount={w.due}
+                  color={C.green}
+                  onAmountPress={() =>
+                    router.push(
+                      `/season/${sid}/farm/${fid}/entry?cat=${data.labor!.id}&worker=${w.id}&amount=${w.due}&from=due`,
+                    )
+                  }
+                />
+              )}
             </GroupItem>
           )}
           <GroupItem>

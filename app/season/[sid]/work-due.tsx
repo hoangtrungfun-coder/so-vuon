@@ -8,16 +8,14 @@ import {
   useIds,
   useQuery,
 } from "../../../src/db";
-import { C, Group, GroupItem, Row, Screen } from "../../../src/ui";
+import { F, C, Group, GroupItem, Row, Screen } from "../../../src/ui";
 
 /** Công chưa trả của cả mùa vụ, gom theo vườn */
 export default function WorkDue() {
   const { sid } = useIds();
   const [data] = useQuery(
     async (d) => {
-      const farms = await d.getAllAsync<Farm>(
-        "SELECT id, name FROM farms ORDER BY id",
-      );
+      const farms = await d.getAllAsync<Farm>("SELECT id, name FROM farms ORDER BY id");
       const list = [];
       for (const f of farms) {
         list.push({ ...f, due: unpaid(await getWorkSummary(d, sid, f.id)) });
@@ -35,7 +33,7 @@ export default function WorkDue() {
     <Screen title="Công chưa trả" sub={data.season?.name}>
       <Row label="Tổng cộng" amount={total} color={C.green} />
       {data.farms.length === 0 && (
-        <Text style={{ fontSize: 16 }}>Không còn nợ công.</Text>
+        <Text style={{ fontSize: F.body }}>Không còn nợ công.</Text>
       )}
       {data.farms.map((f) => (
         <Group key={f.id} title={f.name}>

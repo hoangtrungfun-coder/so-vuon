@@ -26,7 +26,39 @@ export const C = {
   soft: "#4D5A4F",
   line: "#DDE4DA",
   bg: "#F1F4EE",
+  white: "#FFFFFF",
+  headBg: "#E1E8DC",
+  clear: "transparent",
 };
+
+/** Cỡ chữ dùng chung */
+export const F = {
+  time: 13,
+  hint: 14,
+  body: 16,
+  row: 17,
+  heading: 18,
+  button: 19,
+  input: 20,
+  title: 28,
+};
+
+/** Khoảng cách: gap, padding, margin */
+export const S = {
+  xxs: 4,
+  tiny: 5,
+  xs: 6,
+  sm: 8,
+  ms: 10,
+  md: 12,
+  lg: 14,
+  xl: 16,
+  xxl: 20,
+};
+/** Bo góc */
+export const R = { md: 12, lg: 14 };
+/** Chiều cao nút và ô nhập */
+export const H = { small: 44, input: 56, normal: 60, big: 78 };
 
 let pending = "";
 /** Thông báo sẽ hiện ở màn hình được mở tiếp theo */
@@ -77,37 +109,22 @@ export function Screen({
         {back && <Btn label="← Quay lại" small onPress={() => router.back()} />}
         {draft === null ? (
           <View>
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: S.md }}>
               <Text style={[s.title, { flex: 1 }]}>{title}</Text>
-              {!!onRename && (
-                <Btn link label="Sửa" onPress={() => setDraft(title)} />
-              )}
+              {!!onRename && <Btn link label="Sửa" onPress={() => setDraft(title)} />}
             </View>
             {!!sub && <Text style={s.sub}>{sub}</Text>}
           </View>
         ) : (
           <>
-            <Field
-              label="Tên"
-              value={draft}
-              onChangeText={setDraft}
-              autoFocus
-            />
-            <Actions
-              label="Lưu"
-              onConfirm={saveName}
-              onCancel={() => setDraft(null)}
-            />
+            <Field label="Tên" value={draft} onChangeText={setDraft} autoFocus />
+            <Actions label="Lưu" onConfirm={saveName} onCancel={() => setDraft(null)} />
           </>
         )}
         {children}
       </ScrollView>
       {!!toast && (
-        <View
-          style={s.toast}
-          accessibilityLiveRegion="polite"
-          pointerEvents="none">
+        <View style={s.toast} accessibilityLiveRegion="polite" pointerEvents="none">
           <Text style={s.toastText}>✓ {toast}</Text>
         </View>
       )}
@@ -144,8 +161,8 @@ export function Btn({
       onPress={onPress}
       style={({ pressed }) => [
         s.btn,
-        big && { minHeight: 78 },
-        small && { minHeight: 44, alignSelf: "flex-start" },
+        big && { minHeight: H.big },
+        small && { minHeight: H.small, alignSelf: "flex-start" },
         !link &&
           color && {
             backgroundColor: color,
@@ -159,8 +176,8 @@ export function Btn({
       <Text
         style={[
           s.btnText,
-          small && { fontSize: 16 },
-          !link && color && { color: "#fff" },
+          small && { fontSize: F.body },
+          !link && color && { color: C.white },
           link && s.btnLinkText,
           link && color && { color },
           add && { color: C.coffee },
@@ -172,11 +189,8 @@ export function Btn({
   );
 }
 
-export const Field = ({
-  label,
-  ...props
-}: { label: string } & TextInputProps) => (
-  <View style={{ gap: 6 }}>
+export const Field = ({ label, ...props }: { label: string } & TextInputProps) => (
+  <View style={{ gap: S.xs }}>
     <Text style={s.sub}>{label}</Text>
     <TextInput {...props} accessibilityLabel={label} style={s.input} />
   </View>
@@ -267,7 +281,7 @@ export function Group({
       <View
         style={[
           s.groupHead,
-          !!action && { alignItems: "center", paddingVertical: 4 },
+          !!action && { alignItems: "center", paddingVertical: S.xxs },
         ]}>
         <Text style={s.groupTitle}>{title}</Text>
         {!!total && (
@@ -311,14 +325,13 @@ export function DateField({
   const [open, setOpen] = useState(false);
   if (Platform.OS === "ios") {
     return (
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: S.sm }}>
         <Btn
           label={`${label}: ${showDate(value.slice(0, 10))}`}
           onPress={() => setOpen(!open)}
         />
         {open && (
-          <View
-            style={{ backgroundColor: "#fff", borderRadius: 14, padding: 8 }}>
+          <View style={{ backgroundColor: C.white, borderRadius: R.lg, padding: S.sm }}>
             <DateTimePicker
               value={parse(value)}
               {...range}
@@ -380,7 +393,7 @@ export function Actions({
   onCancel: () => void;
 }) {
   return (
-    <View style={{ flexDirection: "row", gap: 12 }}>
+    <View style={{ flexDirection: "row", gap: S.md }}>
       <Pressable
         accessibilityRole="button"
         onPress={onCancel}
@@ -401,28 +414,28 @@ export const confirm = (title: string, message: string, ok: () => void) =>
   ]);
 
 const s = StyleSheet.create({
-  body: { padding: 20, gap: 12, flexGrow: 1 },
-  title: { fontSize: 28, fontWeight: "700", color: C.ink },
-  sub: { fontSize: 16, color: C.soft },
+  body: { padding: S.xxl, gap: S.md, flexGrow: 1 },
+  title: { fontSize: F.title, fontWeight: "700", color: C.ink },
+  sub: { fontSize: F.body, color: C.soft },
   btn: {
-    minHeight: 60,
-    borderRadius: 14,
+    minHeight: H.normal,
+    borderRadius: R.lg,
     borderWidth: 2,
     borderColor: C.line,
-    backgroundColor: "#fff",
+    backgroundColor: C.white,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: S.xl,
+    paddingVertical: S.sm,
   },
   cancel: {
     flex: 1,
-    minHeight: 60,
+    minHeight: H.normal,
     alignItems: "center",
     justifyContent: "center",
   },
   btnText: {
-    fontSize: 19,
+    fontSize: F.button,
     fontWeight: "600",
     color: C.ink,
     textAlign: "center",
@@ -430,69 +443,69 @@ const s = StyleSheet.create({
   btnAdd: { borderStyle: "dashed", borderColor: C.coffee },
   toast: {
     position: "absolute",
-    left: 20,
-    right: 20,
+    left: S.xxl,
+    right: S.xxl,
     bottom: 32,
-    padding: 16,
-    borderRadius: 14,
+    padding: S.xl,
+    borderRadius: R.lg,
     backgroundColor: C.ink,
   },
   toastText: {
-    color: "#fff",
-    fontSize: 17,
+    color: C.white,
+    fontSize: F.row,
     fontWeight: "600",
     textAlign: "center",
   },
   btnLink: {
-    minHeight: 44,
+    minHeight: H.small,
     alignSelf: "flex-start",
-    backgroundColor: "transparent",
+    backgroundColor: C.clear,
     borderWidth: 0,
     paddingHorizontal: 0,
-    paddingVertical: 4,
+    paddingVertical: S.xxs,
   },
 
   btnLinkText: {
-    fontSize: 16,
+    fontSize: F.body,
     fontWeight: "500",
     color: C.coffee,
   },
   input: {
-    minHeight: 56,
+    minHeight: H.input,
     borderWidth: 2,
     borderColor: C.line,
-    borderRadius: 12,
-    backgroundColor: "#fff",
-    fontSize: 20,
-    paddingHorizontal: 12,
+    borderRadius: R.md,
+    backgroundColor: C.white,
+    fontSize: F.input,
+    paddingHorizontal: S.md,
     color: C.ink,
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 12,
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    padding: 14,
+    gap: S.md,
+    backgroundColor: C.white,
+    borderRadius: R.md,
+    padding: S.lg,
   },
-  rowText: { fontSize: 17, color: C.ink, fontWeight: "500" },
+  rowText: { fontSize: F.row, color: C.ink, fontWeight: "500" },
   group: {
-    marginTop: 14,
+    marginTop: S.lg,
     borderWidth: 2,
     borderColor: C.line,
-    borderRadius: 14,
-    backgroundColor: "#fff",
+    borderRadius: R.lg,
+    backgroundColor: C.white,
     overflow: "hidden",
   },
   groupHead: {
     flexDirection: "row",
     justifyContent: "space-between",
-    gap: 12,
-    padding: 14,
-    backgroundColor: "#E1E8DC",
+    gap: S.md,
+    padding: S.lg,
+    backgroundColor: C.headBg,
   },
-  groupTitle: { flex: 1, fontSize: 19, fontWeight: "700", color: C.ink },
+  groupTitle: { flex: 1, fontSize: F.button, fontWeight: "700", color: C.ink },
   groupItem: { borderTopWidth: 1, borderColor: C.line },
-  time: { fontSize: 13, fontStyle: "italic", color: C.soft },
+  time: { fontSize: F.time, fontStyle: "italic", color: C.soft },
 });

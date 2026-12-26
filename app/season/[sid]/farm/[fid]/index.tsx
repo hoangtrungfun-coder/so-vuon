@@ -11,7 +11,15 @@ import {
   useIds,
   useQuery,
 } from "../../../../../src/db";
-import { Btn, C, Group, GroupItem, Row, Screen } from "../../../../../src/ui";
+import {
+  F,
+  Btn,
+  C,
+  Group,
+  GroupItem,
+  Row,
+  Screen,
+} from "../../../../../src/ui";
 
 export default function FarmHome() {
   const { sid, fid } = useIds();
@@ -105,7 +113,8 @@ export default function FarmHome() {
             justifyContent: "space-between",
             alignItems: "center",
           }}>
-          <Text style={{ fontSize: 18, fontWeight: "700", color: C.ink }}>
+          <Text
+            style={{ fontSize: F.heading, fontWeight: "700", color: C.ink }}>
             Gần đây
           </Text>
           <Btn

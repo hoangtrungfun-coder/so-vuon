@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { Category, useIds, useQuery } from "../../../../../src/db";
-import { Actions, Btn, C, Field, Screen } from "../../../../../src/ui";
+import { F, Actions, Btn, C, Field, Screen, S, R } from "../../../../../src/ui";
 
 /** Trượt sang trái để lộ nút Xóa */
 function SwipeRow({
@@ -41,13 +41,13 @@ function SwipeRow({
           }}
           style={{
             width: 88,
-            marginLeft: 8,
-            borderRadius: 14,
+            marginLeft: S.sm,
+            borderRadius: R.lg,
             backgroundColor: C.chi,
             alignItems: "center",
             justifyContent: "center",
           }}>
-          <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
+          <Text style={{ color: C.white, fontSize: F.heading, fontWeight: "700" }}>
             Xoá
           </Text>
         </Pressable>
@@ -61,10 +61,7 @@ export default function Pick() {
   const { sid, fid, type = "expense" } = useIds();
   const [list, reload] = useQuery(
     (d) =>
-      d.getAllAsync<Category>(
-        "SELECT * FROM categories WHERE type=? ORDER BY id",
-        type,
-      ),
+      d.getAllAsync<Category>("SELECT * FROM categories WHERE type=? ORDER BY id", type),
     [type],
   );
   const [name, setName] = useState<string | null>(null);
@@ -78,8 +75,7 @@ export default function Pick() {
       "SELECT 1 FROM transactions WHERE category_id=? LIMIT 1",
       c.id,
     );
-    if (used || c.is_labor)
-      return Alert.alert("Mục này đã có dữ liệu, không thể xoá.");
+    if (used || c.is_labor) return Alert.alert("Mục này đã có dữ liệu, không thể xoá.");
     await db.runAsync("DELETE FROM categories WHERE id=?", c.id);
     reload();
   }
@@ -103,7 +99,7 @@ export default function Pick() {
 
   return (
     <Screen title={`Khoản ${word}`}>
-      <Text style={{ fontSize: 14, fontStyle: "italic", color: C.soft }}>
+      <Text style={{ fontSize: F.hint, fontStyle: "italic", color: C.soft }}>
         Trượt sang trái để xoá
       </Text>
       <View
@@ -111,12 +107,10 @@ export default function Pick() {
           flexDirection: "row",
           flexWrap: "wrap",
           justifyContent: "space-between",
-          rowGap: 10,
+          rowGap: S.ms,
         }}>
         {list?.map((c) => {
-          const button = (
-            <Btn label={c.name} onPress={() => go(c.id, c.is_labor)} />
-          );
+          const button = <Btn label={c.name} onPress={() => go(c.id, c.is_labor)} />;
           // Công có luồng riêng nên không cho xoá
           return (
             <View key={c.id}>
@@ -129,12 +123,7 @@ export default function Pick() {
         <Btn add label={`＋ Khoản ${word} mới`} onPress={() => setName("")} />
       ) : (
         <>
-          <Field
-            label="Tên khoản mới"
-            value={name}
-            onChangeText={setName}
-            autoFocus
-          />
+          <Field label="Tên khoản mới" value={name} onChangeText={setName} autoFocus />
           <Actions
             label="Tạo và chọn"
             onConfirm={create}

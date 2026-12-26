@@ -11,15 +11,7 @@ import {
   Worker,
 } from "../../../../../src/db";
 import { money, showWhen } from "../../../../../src/format";
-import {
-  flash,
-  Btn,
-  C,
-  Group,
-  GroupItem,
-  Row,
-  Screen,
-} from "../../../../../src/ui";
+import { F, flash, Btn, C, Group, GroupItem, Row, Screen } from "../../../../../src/ui";
 
 /** Công của một người tại vườn đang xem trong mùa vụ */
 export default function Work() {
@@ -75,28 +67,22 @@ export default function Work() {
           Alert.alert("Nhập tên Công");
           return false;
         }
-        await db.runAsync(
-          "UPDATE employees SET name=? WHERE id=?",
-          value,
-          worker!,
-        );
+        await db.runAsync("UPDATE employees SET name=? WHERE id=?", value, worker!);
         reload();
         return true;
       }}
       title={data.person?.name ?? ""}
       sub={data.season?.name}>
       <Group title="Tổng kết">
-        <Row
-          label={`Tiền công (${sum("day")} công, ${sum("kg")} kg)`}
-          amount={earned}
-        />
+        <Row label={`Tiền công (${sum("day")} công, ${sum("kg")} kg)`} amount={earned} />
         <Row label="Đã trả" amount={paid} color={C.chi} />
         {due < 0 && <Row label="↳ Đã ứng" amount={-due} color={C.chi} noSign />}
         <Row label="Còn phải trả" amount={Math.max(due, 0)} color={C.green} />
       </Group>
       <Btn
-        label="Chấm công"
+        label="Chấm Công"
         color={C.coffee}
+        big
         onPress={() =>
           router.push(`/season/${sid}/farm/${fid}/attendance?worker=${worker}`)
         }
@@ -114,7 +100,7 @@ export default function Work() {
         />
       )}
       {data.days.length === 0 && (
-        <Text style={{ fontSize: 16 }}>Chưa chấm công ngày nào.</Text>
+        <Text style={{ fontSize: F.body }}>Chưa chấm công ngày nào.</Text>
       )}
       {data.days.length > 0 && (
         <Group title="Ngày công">

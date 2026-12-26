@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Text } from "react-native";
 import { getTx, useIds, useQuery } from "../../../../../src/db";
 import { plain, showDate } from "../../../../../src/format";
-import { Btn, C, Field, Row, Screen } from "../../../../../src/ui";
+import { F, Btn, C, Field, Row, Screen } from "../../../../../src/ui";
 
 const FILTERS = [
   ["", "Tất cả"],
@@ -43,7 +43,7 @@ export default function History() {
         onPress={() => setFilter((filter + 1) % FILTERS.length)}
       />
       {shown?.length === 0 && (
-        <Text style={{ fontSize: 16 }}>Không có khoản nào.</Text>
+        <Text style={{ fontSize: F.body }}>Không có khoản nào.</Text>
       )}
       {shown?.map((t) => (
         <Row
@@ -53,9 +53,7 @@ export default function History() {
           sub={t.note ?? undefined}
           amount={t.amount}
           color={t.type === "income" ? C.thu : C.chi}
-          onPress={() =>
-            router.push(`/season/${sid}/farm/${fid}/entry?tx=${t.id}`)
-          }
+          onPress={() => router.push(`/season/${sid}/farm/${fid}/entry?tx=${t.id}`)}
         />
       ))}
     </Screen>

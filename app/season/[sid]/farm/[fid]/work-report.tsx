@@ -10,6 +10,7 @@ import {
   useQuery,
 } from "../../../../../src/db";
 import {
+  F,
   Actions,
   Field,
   Btn,
@@ -50,9 +51,7 @@ export default function WorkReport() {
   const advanced = data.list.reduce((s, w) => s + Math.max(-w.due, 0), 0);
 
   return (
-    <Screen
-      title="Báo cáo Công"
-      sub={`${data.farm?.name}, ${data.season?.name}`}>
+    <Screen title="Báo cáo Công" sub={`${data.farm?.name}, ${data.season?.name}`}>
       <Group title="Tổng quan">
         <Row
           label="Tổng số Công"
@@ -102,22 +101,13 @@ export default function WorkReport() {
         <Btn add label="＋ Công" onPress={() => setName("")} />
       ) : (
         <>
-          <Field
-            label="Tên Công"
-            value={name}
-            onChangeText={setName}
-            autoFocus
-          />
-          <Actions
-            label="Thêm"
-            onConfirm={addWorker}
-            onCancel={() => setName(null)}
-          />
+          <Field label="Tên Công" value={name} onChangeText={setName} autoFocus />
+          <Actions label="Thêm" onConfirm={addWorker} onCancel={() => setName(null)} />
         </>
       )}
 
       {data.list.length === 0 && (
-        <Text style={{ fontSize: 16 }}>Chưa có Công nào.</Text>
+        <Text style={{ fontSize: F.body }}>Chưa có Công nào.</Text>
       )}
       {data.list.map((w) => (
         <Group

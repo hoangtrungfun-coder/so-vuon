@@ -1,15 +1,7 @@
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { getSeasons, getTx, useIds, useQuery } from "../../../src/db";
-import {
-  Btn,
-  C,
-  Group,
-  groupBy,
-  GroupItem,
-  Row,
-  Screen,
-} from "../../../src/ui";
+import { F, Btn, C, Group, groupBy, GroupItem, Row, Screen, S } from "../../../src/ui";
 
 export default function Detail() {
   const { sid, farm, type } = useIds();
@@ -31,13 +23,9 @@ export default function Detail() {
     .join(", ");
   return (
     <Screen title={title} sub={subtitle}>
-      <Row
-        label={income ? "Tổng thu" : "Tổng chi"}
-        amount={sum}
-        color={color}
-      />
+      <Row label={income ? "Tổng thu" : "Tổng chi"} amount={sum} color={color} />
       {items.length === 0 && (
-        <Text style={{ fontSize: 16 }}>Chưa có khoản nào trong mùa này.</Text>
+        <Text style={{ fontSize: F.body }}>Chưa có khoản nào trong mùa này.</Text>
       )}
       {/* Báo cáo mùa vụ: gom theo vườn */}
       {!farm &&
@@ -47,7 +35,7 @@ export default function Detail() {
           (t) => t.farm,
         ).map((g) => (
           <Group key={g.id} title={g.name} total={g.total} color={color}>
-            <View style={{ padding: 10 }}>
+            <View style={{ padding: S.ms }}>
               <Btn
                 label="Chi tiết"
                 link
@@ -90,9 +78,7 @@ export default function Detail() {
                   <GroupItem key={t.id}>
                     <Row
                       at={t.occurred_at}
-                      sub={[farm ? null : t.farm, t.note]
-                        .filter(Boolean)
-                        .join("\n")}
+                      sub={[farm ? null : t.farm, t.note].filter(Boolean).join("\n")}
                       amount={t.amount}
                       color={color}
                     />

@@ -2,7 +2,7 @@ import DateTimePicker, {
   DateTimePickerAndroid,
 } from "@react-native-community/datetimepicker";
 import { router, useFocusEffect } from "expo-router";
-import { ReactNode, useCallback, useState } from "react";
+import { ReactNode, useCallback, useState, useSyncExternalStore } from "react";
 import {
   Alert,
   Platform,
@@ -17,21 +17,150 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { money, parse, showDate, showWhen, toDay, toMinute } from "./format";
 
-export const C = {
-  coffee: "#7A5236",
-  green: "#1B6B5C",
-  chi: "#B4501E",
-  thu: "#15616D",
-  // chi: "#B23A48",
-  // thu: "#1B6B5C",
-  ink: "#1D2A1F",
-  soft: "#4D5A4F",
-  line: "#DDE4DA",
-  bg: "#F1F4EE",
-  white: "#FFFFFF",
-  silver: "#6E746F",
-  headBg: "#E1E8DC",
-  clear: "transparent",
+/** Các bộ màu chọn được trong Cài đặt */
+export const THEMES = {
+  default: {
+    name: "Mặc định",
+    colors: {
+      coffee: "#7A5236",
+      green: "#1B6B5C",
+      chi: "#B4501E",
+      thu: "#15616D",
+      ink: "#1D2A1F",
+      soft: "#4D5A4F",
+      line: "#DDE4DA",
+      bg: "#F1F4EE",
+      white: "#FFFFFF",
+      silver: "#6E746F",
+      headBg: "#E1E8DC",
+      clear: "transparent",
+    },
+  },
+  datReu: {
+    name: "Đất và Rêu",
+    colors: {
+      coffee: "#846044",
+      green: "#2F4A3A",
+      chi: "#A46447",
+      thu: "#6E7C61",
+      ink: "#4C362D",
+      soft: "#846044",
+      line: "#E8E1D5",
+      bg: "#EDE5D8",
+      white: "#FFFFFF",
+      silver: "#9B8D7A",
+      headBg: "#F3EEE5",
+      clear: "transparent",
+    },
+  },
+  caPheDam: {
+    name: "Cà Phê Đậm",
+    colors: {
+      coffee: "#4C362D",
+      green: "#6E7C61",
+      chi: "#A46447",
+      thu: "#2F4A3A",
+      ink: "#4C362D",
+      soft: "#846044",
+      line: "#E8E1D5",
+      bg: "#E8E1D5",
+      white: "#FFFFFF",
+      silver: "#9B8D7A",
+      headBg: "#F3EEE5",
+      clear: "transparent",
+    },
+  },
+  xanhRung: {
+    name: "Xanh Rừng",
+    colors: {
+      coffee: "#2F4A3A",
+      green: "#4C362D",
+      chi: "#A76D5E",
+      thu: "#6E7C61",
+      ink: "#2F4A3A",
+      soft: "#6E7C61",
+      line: "#E8E1D5",
+      bg: "#EDE5D8",
+      white: "#FFFFFF",
+      silver: "#9B8D7A",
+      headBg: "#F3EEE5",
+      clear: "transparent",
+    },
+  },
+  kemSua: {
+    name: "Kem Sữa",
+    colors: {
+      coffee: "#846044",
+      green: "#2F4A3A",
+      chi: "#A46447",
+      thu: "#6E7C61",
+      ink: "#4C362D",
+      soft: "#846044",
+      line: "#E8E1D5",
+      bg: "#F7F3EC",
+      white: "#FFFFFF",
+      silver: "#9B8D7A",
+      headBg: "#EDE5D8",
+      clear: "transparent",
+    },
+  },
+  datNung: {
+    name: "Đất Nung",
+    colors: {
+      coffee: "#A46447",
+      green: "#2F4A3A",
+      chi: "#4C362D",
+      thu: "#6E7C61",
+      ink: "#4C362D",
+      soft: "#846044",
+      line: "#E8E1D5",
+      bg: "#F7F3EC",
+      white: "#FFFFFF",
+      silver: "#9B8D7A",
+      headBg: "#F3EEE5",
+      clear: "transparent",
+    },
+  },
+  reuNon: {
+    name: "Rêu Non",
+    colors: {
+      coffee: "#6E7C61",
+      green: "#4C362D",
+      chi: "#A46447",
+      thu: "#2F4A3A",
+      ink: "#2F4A3A",
+      soft: "#6E7C61",
+      line: "#E8E1D5",
+      bg: "#F7F3EC",
+      white: "#FFFFFF",
+      silver: "#9B8D7A",
+      headBg: "#E8E1D5",
+      clear: "transparent",
+    },
+  },
+  kemCaPhe: {
+    name: "Kem Cà Phê",
+    colors: {
+      coffee: "#4C362D",
+      green: "#846044",
+      chi: "#A46447",
+      thu: "#2F4A3A",
+      ink: "#4C362D",
+      soft: "#846044",
+      line: "#E8E1D5",
+      bg: "#EDE5D8",
+      white: "#FFFFFF",
+      silver: "#9B8D7A",
+      headBg: "#F3EEE5",
+      clear: "transparent",
+    },
+  },
+};
+export type ThemeId = keyof typeof THEMES;
+
+/** Màu đang dùng, thay đổi khi chọn bộ màu khác */
+export const C: Record<keyof (typeof THEMES)["default"]["colors"], string> = {
+  ...THEMES.default.colors,
 };
 
 /** Cỡ chữ dùng chung */
@@ -439,99 +568,129 @@ export const confirm = (title: string, message: string, ok: () => void) =>
     { text: "Đồng ý", onPress: ok },
   ]);
 
-const s = StyleSheet.create({
-  body: { padding: S.xxl, gap: S.md, flexGrow: 1 },
-  title: { fontSize: F.title, fontWeight: "700", color: C.ink },
-  sub: { fontSize: F.body, color: C.soft },
-  btn: {
-    minHeight: H.normal,
-    borderRadius: R.lg,
-    borderWidth: 2,
-    borderColor: C.line,
-    backgroundColor: C.white,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: S.xl,
-    paddingVertical: S.sm,
-  },
-  cancel: {
-    flex: 1,
-    minHeight: H.normal,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnText: {
-    fontSize: F.button,
-    fontWeight: "600",
-    color: C.ink,
-    textAlign: "center",
-  },
-  btnAdd: { borderStyle: "dashed", borderColor: C.coffee },
-  toast: {
-    position: "absolute",
-    left: S.xxl,
-    right: S.xxl,
-    bottom: 32,
-    padding: S.xl,
-    borderRadius: R.lg,
-    backgroundColor: C.ink,
-  },
-  toastText: {
-    color: C.white,
-    fontSize: F.row,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  btnLink: {
-    minHeight: H.small,
-    alignSelf: "flex-start",
-    backgroundColor: C.clear,
-    borderWidth: 0,
-    paddingHorizontal: 0,
-    paddingVertical: S.xxs,
-  },
+let s = makeStyles();
 
-  btnLinkText: {
-    fontSize: F.body,
-    fontWeight: "500",
-    color: C.coffee,
-  },
-  input: {
-    minHeight: H.input,
-    borderWidth: 2,
-    borderColor: C.line,
-    borderRadius: R.md,
-    backgroundColor: C.white,
-    fontSize: F.input,
-    paddingHorizontal: S.md,
-    color: C.ink,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: S.md,
-    backgroundColor: C.white,
-    borderRadius: R.md,
-    padding: S.lg,
-  },
-  rowText: { fontSize: F.row, color: C.ink, fontWeight: "500" },
-  group: {
-    marginTop: S.lg,
-    borderWidth: 2,
-    borderColor: C.line,
-    borderRadius: R.lg,
-    backgroundColor: C.white,
-    overflow: "hidden",
-  },
-  groupHead: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: S.md,
-    padding: S.lg,
-    backgroundColor: C.headBg,
-  },
-  groupTitle: { flex: 1, fontSize: F.button, fontWeight: "700", color: C.ink },
-  groupItem: { borderTopWidth: 1, borderColor: C.line },
-  time: { fontSize: F.time, fontStyle: "italic", color: C.soft },
-});
+function makeStyles() {
+  return StyleSheet.create({
+    body: { padding: S.xxl, gap: S.md, flexGrow: 1 },
+    title: { fontSize: F.title, fontWeight: "700", color: C.ink },
+    sub: { fontSize: F.body, color: C.soft },
+    btn: {
+      minHeight: H.normal,
+      borderRadius: R.lg,
+      borderWidth: 2,
+      borderColor: C.line,
+      backgroundColor: C.white,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: S.xl,
+      paddingVertical: S.sm,
+    },
+    cancel: {
+      flex: 1,
+      minHeight: H.normal,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    btnText: {
+      fontSize: F.button,
+      fontWeight: "600",
+      color: C.ink,
+      textAlign: "center",
+    },
+    btnAdd: { borderStyle: "dashed", borderColor: C.coffee },
+    toast: {
+      position: "absolute",
+      left: S.xxl,
+      right: S.xxl,
+      bottom: 32,
+      padding: S.xl,
+      borderRadius: R.lg,
+      backgroundColor: C.ink,
+    },
+    toastText: {
+      color: C.white,
+      fontSize: F.row,
+      fontWeight: "600",
+      textAlign: "center",
+    },
+    btnLink: {
+      minHeight: H.small,
+      alignSelf: "flex-start",
+      backgroundColor: C.clear,
+      borderWidth: 0,
+      paddingHorizontal: 0,
+      paddingVertical: S.xxs,
+    },
+
+    btnLinkText: {
+      fontSize: F.body,
+      fontWeight: "500",
+      color: C.coffee,
+    },
+    input: {
+      minHeight: H.input,
+      borderWidth: 2,
+      borderColor: C.line,
+      borderRadius: R.md,
+      backgroundColor: C.white,
+      fontSize: F.input,
+      paddingHorizontal: S.md,
+      color: C.ink,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: S.md,
+      backgroundColor: C.white,
+      borderRadius: R.md,
+      padding: S.lg,
+    },
+    rowText: { fontSize: F.row, color: C.ink, fontWeight: "500" },
+    group: {
+      marginTop: S.lg,
+      borderWidth: 2,
+      borderColor: C.line,
+      borderRadius: R.lg,
+      backgroundColor: C.white,
+      overflow: "hidden",
+    },
+    groupHead: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      gap: S.md,
+      padding: S.lg,
+      backgroundColor: C.headBg,
+    },
+    groupTitle: {
+      flex: 1,
+      fontSize: F.button,
+      fontWeight: "700",
+      color: C.ink,
+    },
+    groupItem: { borderTopWidth: 1, borderColor: C.line },
+    time: { fontSize: F.time, fontStyle: "italic", color: C.soft },
+  });
+}
+
+let themeId: ThemeId = "default";
+const listeners = new Set<() => void>();
+
+export function applyTheme(id?: string) {
+  themeId = id && id in THEMES ? (id as ThemeId) : "default";
+  Object.assign(C, THEMES[themeId].colors);
+  s = makeStyles();
+  listeners.forEach((notify) => notify());
+}
+
+export const useTheme = () =>
+  useSyncExternalStore(
+    (notify) => {
+      listeners.add(notify);
+      return () => {
+        listeners.delete(notify);
+      };
+    },
+    () => themeId,
+  );

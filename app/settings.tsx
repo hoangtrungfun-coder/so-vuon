@@ -1,15 +1,33 @@
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useState } from "react";
-import { Alert } from "react-native";
-import { Farm, migrate, useQuery } from "../src/db";
-import { Btn, confirm, Field, Screen } from "../src/ui";
+import { Alert, Pressable, Text, View } from "react-native";
+import { Farm, migrate, setSetting, useQuery } from "../src/db";
+import {
+  applyTheme,
+  Btn,
+  C,
+  confirm,
+  F,
+  Field,
+  R,
+  S,
+  Screen,
+  THEMES,
+  ThemeId,
+  useTheme,
+} from "../src/ui";
 
 export default function Settings() {
   const db = useSQLiteContext();
   const [farms, reload] = useQuery((d) =>
     d.getAllAsync<Farm>("SELECT id, name FROM farms ORDER BY id"),
   );
+  const theme = useTheme();
+  const pickTheme = async (id: ThemeId) => {
+    await setSetting(db, "theme", id);
+    applyTheme(id);
+  };
   const [edits, setEdits] = useState<Record<number, string>>({});
 
   async function save() {
@@ -35,6 +53,7 @@ export default function Settings() {
         PRAGMA user_version = 0;
       `);
       await migrate(db);
+      applyTheme();
       router.dismissTo("/");
     });
 
@@ -49,6 +68,53 @@ export default function Settings() {
         />
       ))}
       <Btn label="Lưu tên vườn" onPress={save} />
+      <Text style={{ fontSize: F.heading, fontWeight: "700", color: C.ink }}>
+        Giao diện màu
+      </Text>
+      {(Object.keys(THEMES) as ThemeId[]).map((id) => {
+        const { name, colors } = THEMES[id];
+        return (
+          <Pressable
+            key={id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: id === theme }}
+            onPress={() => pickTheme(id)}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: S.sm,
+              padding: S.lg,
+              borderRadius: R.lg,
+              borderWidth: 2,
+              backgroundColor: C.white,
+              borderColor: id === theme ? C.coffee : C.line,
+            }}>
+            <Text style={{ flex: 1, fontSize: F.row, color: C.ink }}>
+              {id === theme ? "✓ " : ""}
+              {name}
+            </Text>
+            {[
+              colors.coffee,
+              colors.chi,
+              colors.thu,
+              colors.green,
+              colors.bg,
+            ].map((color, i) => (
+              <View
+                key={i}
+                style={{
+                  width: 20,
+                  height: 20,
+                  borderRadius: 10,
+                  borderWidth: 1,
+                  borderColor: C.line,
+                  backgroundColor: color,
+                }}
+              />
+            ))}
+          </Pressable>
+        );
+      })}
       {__DEV__ && (
         <Btn label="Xoá toàn bộ dữ liệu (chỉ bản dev)" danger onPress={reset} />
       )}

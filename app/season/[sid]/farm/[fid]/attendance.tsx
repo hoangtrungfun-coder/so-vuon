@@ -234,7 +234,7 @@ export default function AttendanceScreen() {
             title={w.name}
             total={pay({ qty: v.amount, rate: v.rate })}>
             <GroupItem>
-              <View style={{ padding: S.ms, gap: S.sm }}>
+              <View style={{ padding: S.lg, gap: S.sm }}>
                 {mode === "day" ? (
                   <>
                     <View style={{ flexDirection: "row", gap: S.sm }}>
@@ -286,7 +286,8 @@ export default function AttendanceScreen() {
                 {!worker && (
                   <Btn
                     link
-                    label="Xem Công"
+                    label="Xem thông tin về Công"
+                    center
                     onPress={() =>
                       router.push(
                         `/season/${sid}/farm/${fid}/work?worker=${w.id}`,

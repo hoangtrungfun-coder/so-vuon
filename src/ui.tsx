@@ -179,9 +179,10 @@ export const F = {
   body: 16,
   row: 17,
   heading: 18,
-  button: 19,
-  input: 20,
+  button: 16,
+  input: 16,
   title: 28,
+  groupTitle: 17,
 };
 
 /** Khoảng cách: gap, padding, margin */
@@ -199,7 +200,7 @@ export const S = {
 /** Bo góc */
 export const R = { md: 12, lg: 14 };
 /** Chiều cao nút và ô nhập */
-export const H = { small: 44, input: 56, normal: 60, big: 78 };
+export const H = { small: 44, input: 50, normal: 50, big: 66 };
 
 let pending = "";
 /** Thông báo sẽ hiện ở màn hình được mở tiếp theo */
@@ -478,7 +479,7 @@ export function Row({
         {!!sub && <Text style={s.sub}>{sub}</Text>}
         {children}
       </View>
-      <Text style={[s.rowText, { fontWeight: "700", color: color ?? C.ink }]}>
+      <Text style={[s.rowText, { fontWeight: "600", color: color ?? C.ink }]}>
         {value ?? signed(amount, color, noSign)}
       </Text>
     </Pressable>
@@ -766,7 +767,7 @@ function makeStyles() {
     },
     groupTitle: {
       flex: 1,
-      fontSize: F.button,
+      fontSize: F.groupTitle,
       fontWeight: "700",
       color: C.ink,
     },

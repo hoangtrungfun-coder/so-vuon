@@ -107,13 +107,8 @@ export default function Pick() {
       <Text style={{ fontSize: F.hint, fontStyle: "italic", color: C.soft }}>
         Trượt sang trái để xoá
       </Text>
-      <View
-        style={{
-          flexDirection: "row",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          rowGap: S.ms,
-        }}>
+      {/* Xếp một cột để mỗi dòng luôn rộng hết màn hình, nút Xoá mới được ẩn */}
+      <View style={{ rowGap: S.ms }}>
         {list?.map((c) => {
           const button = (
             <Btn label={c.name} onPress={() => go(c.id, c.is_labor)} />

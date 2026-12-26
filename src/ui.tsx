@@ -1,3 +1,4 @@
+import { useSQLiteContext } from "expo-sqlite";
 import DateTimePicker, {
   DateTimePickerAndroid,
 } from "@react-native-community/datetimepicker";
@@ -13,6 +14,7 @@ import {
   TextInput,
   TextInputProps,
   View,
+  Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { money, parse, showDate, showWhen, toDay, toMinute } from "./format";
@@ -158,9 +160,16 @@ export const THEMES = {
 };
 export type ThemeId = keyof typeof THEMES;
 
+/** Màu chung cho mọi bộ */
+const SCRIM = "rgba(0,0,0,0.4)";
+
 /** Màu đang dùng, thay đổi khi chọn bộ màu khác */
-export const C: Record<keyof (typeof THEMES)["default"]["colors"], string> = {
+export const C: Record<
+  keyof (typeof THEMES)["default"]["colors"] | "scrim",
+  string
+> = {
   ...THEMES.default.colors,
+  scrim: SCRIM,
 };
 
 /** Cỡ chữ dùng chung */
@@ -201,6 +210,91 @@ export const flash = (message: string) => {
 const signed = (n: number, color?: string, noSign?: boolean) =>
   `${noSign ? "" : n > 0 && color === C.chi ? "−" : n > 0 && color === C.thu ? "+" : ""}${money(n)}`;
 
+/** Chỉ dùng khi test: chọn bộ màu ngay trên đầu mỗi trang */
+function ThemePicker() {
+  const db = useSQLiteContext();
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+  const pick = async (id: ThemeId) => {
+    setOpen(false);
+    await db.runAsync(
+      "INSERT OR REPLACE INTO settings VALUES ('theme', ?)",
+      id,
+    );
+    applyTheme(id);
+  };
+  return (
+    <>
+      <Btn
+        small
+        label={`🎨 ${THEMES[theme].name}`}
+        onPress={() => setOpen(true)}
+      />
+      <Modal
+        visible={open}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setOpen(false)}>
+        <Pressable
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            padding: S.xxl,
+            backgroundColor: C.scrim,
+          }}
+          onPress={() => setOpen(false)}>
+          <View
+            style={{
+              backgroundColor: C.bg,
+              borderRadius: R.lg,
+              padding: S.md,
+              gap: S.sm,
+            }}>
+            {(Object.keys(THEMES) as ThemeId[]).map((id) => {
+              const { name, colors } = THEMES[id];
+              return (
+                <Pressable
+                  key={id}
+                  accessibilityRole="button"
+                  onPress={() => pick(id)}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: S.sm,
+                    minHeight: H.small,
+                    paddingHorizontal: S.lg,
+                    borderRadius: R.md,
+                    backgroundColor: C.white,
+                  }}>
+                  <Text style={{ flex: 1, fontSize: F.row, color: C.ink }}>
+                    {id === theme ? "✓ " : ""}
+                    {name}
+                  </Text>
+                  {[colors.coffee, colors.chi, colors.thu, colors.bg].map(
+                    (color, i) => (
+                      <View
+                        key={i}
+                        style={{
+                          width: F.input,
+                          height: F.input,
+                          borderRadius: R.md,
+                          borderWidth: 1,
+                          borderColor: C.line,
+                          backgroundColor: color,
+                        }}
+                      />
+                    ),
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
+
 export function Screen({
   title,
   sub,
@@ -238,7 +332,14 @@ export function Screen({
         contentContainerStyle={s.body}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets>
-        {back && <Btn label="← Quay lại" small onPress={() => router.back()} />}
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+          <View>
+            {back && (
+              <Btn label="← Quay lại" small onPress={() => router.back()} />
+            )}
+          </View>
+          {__DEV__ && <ThemePicker />}
+        </View>
         {draft === null ? (
           <View>
             <View

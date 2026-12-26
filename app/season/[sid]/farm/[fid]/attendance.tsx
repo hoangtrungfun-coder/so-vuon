@@ -246,8 +246,8 @@ export default function AttendanceScreen() {
                               v.amount !== c.value
                                 ? undefined
                                 : c.value === 0
-                                  ? C.soft
-                                  : C.green
+                                  ? C.silver
+                                  : C.coffee
                             }
                             onPress={() => edit(w.id, { qty: String(c.value) })}
                           />

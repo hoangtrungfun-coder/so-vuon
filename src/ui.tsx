@@ -29,6 +29,7 @@ export const C = {
   line: "#DDE4DA",
   bg: "#F1F4EE",
   white: "#FFFFFF",
+  silver: "#6E746F",
   headBg: "#E1E8DC",
   clear: "transparent",
 };

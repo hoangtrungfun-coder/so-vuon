@@ -395,10 +395,15 @@ export function Btn({
 export const Field = ({
   label,
   ...props
-}: { label: string } & TextInputProps) => (
+}: { label?: string } & TextInputProps) => (
   <View style={{ gap: S.xs }}>
-    <Text style={s.sub}>{label}</Text>
-    <TextInput {...props} accessibilityLabel={label} style={s.input} />
+    {!!label && <Text style={s.sub}>{label}</Text>}
+    <TextInput
+      {...props}
+      accessibilityLabel={label ?? props.placeholder}
+      placeholderTextColor={C.soft}
+      style={s.input}
+    />
   </View>
 );
 

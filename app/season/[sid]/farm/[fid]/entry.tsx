@@ -97,10 +97,14 @@ export default function Entry() {
       n > Math.max(data!.due, 0) &&
       !(old && n <= old.amount);
     if (over) {
-      return confirm(
-        "Ghi ứng trước?",
-        "Số tiền nhập nhiều hơn số tiền còn phải trả, ghi phần dư là ứng trước.",
-        () => write(n),
+      const owed = Math.max(data!.due, 0);
+      return Alert.alert(
+        "Số tiền nhiều hơn số còn phải trả",
+        `Trả công: ${money(owed)}\nỨng trước: ${money(n - owed)}`,
+        [
+          { text: "Sửa lại", style: "cancel" },
+          { text: "Đồng ý", onPress: () => write(n) },
+        ],
       );
     }
     await write(n);

@@ -68,7 +68,7 @@ export default function FarmHome() {
         onPress={() => router.push(`${base}/work-report`)}
       />
       <View style={{ flexDirection: "row", gap: S.md }}>
-        <View style={{ flex: 2 }}>
+        <View style={{ flex: 1 }}>
           <Btn
             big
             label="－ Chi"

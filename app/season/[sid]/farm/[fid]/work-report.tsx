@@ -23,15 +23,13 @@ import {
   Screen,
   person,
   farmName,
-  Icon,
 } from "../../../../../src/ui";
 
 export default function WorkReport() {
   const { sid, fid } = useIds();
   const db = useSQLiteContext();
   const [name, setName] = useState<string | null>(null);
-  // null: ô tìm đang đóng
-  const [search, setSearch] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
   const [data, reload] = useQuery(
     async (d) => ({
       season: (await getSeasons(d)).find((s) => s.id === sid),
@@ -50,7 +48,7 @@ export default function WorkReport() {
   const days = data.list.reduce((s, w) => s + w.days, 0);
   const kg = data.list.reduce((s, w) => s + w.kg, 0);
   // Tìm không cần gõ dấu
-  const key = plain(search?.trim() ?? "");
+  const key = plain(search.trim());
   const shown = data.list.filter((w) => plain(w.name).includes(key));
   async function addWorker() {
     if (!name?.trim()) return Alert.alert("Nhập tên Công");
@@ -60,8 +58,8 @@ export default function WorkReport() {
   }
   const base = `/season/${sid}/farm/${fid}` as const;
   const earned = data.list.reduce((s, w) => s + w.earned, 0);
-  const paid = data.list.reduce((s, w) => s + w.paid, 0);
-  const advanced = data.list.reduce((s, w) => s + Math.max(-w.due, 0), 0);
+  const paid = data.list.reduce((s, w) => s + w.settled, 0);
+  const advanced = data.list.reduce((s, w) => s + w.advance, 0);
 
   return (
     <Screen
@@ -95,10 +93,9 @@ export default function WorkReport() {
         />
         {advanced > 0 && (
           <Row
-            label="↳ Đã ứng ›"
+            label="Đã ứng ›"
             amount={advanced}
             color={C.chi}
-            noSign
             onPress={() => router.push(`${base}/work-detail?type=advance`)}
           />
         )}
@@ -152,33 +149,15 @@ export default function WorkReport() {
           * Ấn vào số tiền còn phải trả để chi trả cho số tiền đó.
         </Text>
       )}
-      {data.list.length > 0 &&
-        (search === null ? (
-          <Btn
-            label={
-              <>
-                <Icon name="search" size={F.button} /> Tìm Công
-              </>
-            }
-            onPress={() => setSearch("")}
-          />
-        ) : (
-          <>
-            <Field
-              label="Tên người làm"
-              value={search}
-              onChangeText={setSearch}
-              autoFocus
-            />
-            <Btn
-              link
-              label="Đóng tìm kiếm"
-              center
-              onPress={() => setSearch(null)}
-            />
-          </>
-        ))}
-      {search !== null && shown.length === 0 && (
+      {data.list.length > 0 && (
+        <Field
+          placeholder="Tìm công theo Tên ..."
+          value={search}
+          onChangeText={setSearch}
+          clearButtonMode="while-editing"
+        />
+      )}
+      {data.list.length > 0 && shown.length === 0 && (
         <Text style={{ fontSize: F.body }}>Không tìm thấy.</Text>
       )}
       {shown.map((w) => (
@@ -196,11 +175,11 @@ export default function WorkReport() {
             <Row label="Tiền công" amount={w.earned} />
           </GroupItem>
           <GroupItem>
-            <Row label="Đã trả" amount={w.paid} color={C.chi} />
+            <Row label="Đã trả" amount={w.settled} color={C.chi} />
           </GroupItem>
-          {w.due < 0 && (
+          {w.advance > 0 && (
             <GroupItem>
-              <Row label="↳ Đã ứng" amount={-w.due} color={C.chi} noSign />
+              <Row label="Đã ứng" amount={w.advance} color={C.chi} />
             </GroupItem>
           )}
           <GroupItem>

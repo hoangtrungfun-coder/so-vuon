@@ -6,6 +6,7 @@ import {
   getSeasons,
   getTx,
   pay,
+  split,
   useIds,
   useQuery,
   Worker,
@@ -59,6 +60,7 @@ export default function Work() {
   const earned = data.days.reduce((s, a) => s + pay(a), 0);
   const paid = data.paid.reduce((s, t) => s + t.amount, 0);
   const due = earned - paid;
+  const { settled, advance } = split(earned, paid);
 
   async function remove() {
     // Kiểm tra mọi mùa vụ và mọi vườn
@@ -92,10 +94,11 @@ export default function Work() {
         .reverse()
         .map(
           (t) =>
-            `Đã trả ${showDate(t.occurred_at.slice(0, 10))}: ${money(t.amount)}`,
+            `Ngày ${showDate(t.occurred_at.slice(0, 10))} đưa: ${money(t.amount)}`,
         ),
-      `Tổng đã trả: ${money(paid)}`,
-      due < 0 ? `Đã ứng: ${money(-due)}` : `Còn phải trả: ${money(due)}`,
+      `Đã trả công: ${money(settled)}`,
+      ...(advance > 0 ? [`Đã ứng: ${money(advance)}`] : []),
+      `Còn phải trả: ${money(Math.max(due, 0))}`,
     ];
     Share.share({ message: lines.join("\n") });
   }
@@ -123,8 +126,8 @@ export default function Work() {
           label={`Tiền công (${sum("day")} công, ${sum("kg")} kg)`}
           amount={earned}
         />
-        <Row label="Đã trả" amount={paid} color={C.chi} />
-        {due < 0 && <Row label="↳ Đã ứng" amount={-due} color={C.chi} noSign />}
+        <Row label="Đã trả" amount={settled} color={C.chi} />
+        {advance > 0 && <Row label="Đã ứng" amount={advance} color={C.chi} />}
         <Row
           label="Còn phải trả"
           amount={Math.max(due, 0)}

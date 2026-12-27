@@ -53,10 +53,10 @@ export default function WorkDetail() {
     type === "earned"
       ? w.earned
       : type === "paid"
-        ? w.paid
+        ? w.settled
         : type === "due"
           ? w.due
-          : -w.due;
+          : w.advance;
   const people = data.people
     .filter((w) => amountOf(w) > 0)
     .sort((a, b) => amountOf(b) - amountOf(a));
@@ -68,7 +68,7 @@ export default function WorkDetail() {
       : type === "due"
         ? C.green
         : undefined;
-  const noSign = type !== "paid";
+  const noSign = type !== "paid" && type !== "advance";
 
   return (
     <Screen title={TITLES[type]} sub={data.season?.name}>
@@ -105,6 +105,16 @@ export default function WorkDetail() {
                   />
                 </GroupItem>
               ))}
+          {type === "paid" && w.advance > 0 && (
+            <GroupItem>
+              {/* Các lần đưa tiền bên dưới gồm cả phần ứng */}
+              <Row
+                label="Đưa thêm, tính là ứng"
+                amount={w.advance}
+                color={C.chi}
+              />
+            </GroupItem>
+          )}
           {type === "paid" &&
             data.paid
               .filter((t) => t.employee_id === w.id)
@@ -121,7 +131,10 @@ export default function WorkDetail() {
           {(type === "due" || type === "advance") && (
             <GroupItem>
               <Row label="Tiền công" amount={w.earned} />
-              <Row label="Đã trả" amount={w.paid} color={C.chi} />
+              <Row label="Đã trả" amount={w.settled} color={C.chi} />
+              {type === "advance" && (
+                <Row label="Đã ứng" amount={w.advance} color={C.chi} />
+              )}
               {type === "due" && data.labor && (
                 <Row
                   label="Còn phải trả"

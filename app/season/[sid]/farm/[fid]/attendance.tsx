@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import {
   Attendance,
@@ -46,6 +46,7 @@ export default function AttendanceScreen() {
   const [drafts, setDrafts] = useState<Record<number, Draft>>({});
   const [common, setCommon] = useState<string>();
   const [name, setName] = useState<string | null>(null);
+  const saving = useRef(false);
 
   const [data, reload] = useQuery(
     async (d) => {
@@ -135,12 +136,36 @@ export default function AttendanceScreen() {
         `Bạn chọn ${showDate(day)}. Mùa vụ này nhận ngày từ ${showDate(season.start_date)} đến ${showDate(season.end_date ?? today())}.`,
       );
     }
-    const changed = workers.filter((w) => drafts[w.id]);
+    // Gõ sai số kg thì báo, không được hiểu là nghỉ rồi xoá dữ liệu
+    const invalid = workers.find((w) => {
+      const text = view(w).qty.replace(",", ".");
+      return text !== "" && !Number.isFinite(Number(text));
+    });
+    if (invalid) return Alert.alert("Số kg không hợp lệ", invalid.name);
+    // Chỉ tính người có số liệu khác với bản đã lưu, không tính việc bấm qua lại
+    const changed = workers.filter((w) => {
+      const v = view(w);
+      return (
+        v.amount !== (v.old?.qty ?? 0) ||
+        (v.amount > 0 && v.rate !== v.old?.rate)
+      );
+    });
     if (changed.length === 0) return Alert.alert("Chưa có gì thay đổi");
     const missing = changed.find(
       (w) => view(w).amount > 0 && !(view(w).rate > 0),
     );
     if (missing) return Alert.alert("Chưa có đơn giá", missing.name);
+    if (saving.current) return; // chống bấm Lưu hai lần
+    saving.current = true;
+    try {
+      await write(changed, day);
+    } catch (e) {
+      saving.current = false;
+      Alert.alert("Chưa lưu được", String(e));
+    }
+  }
+
+  async function write(changed: Worker[], day: string) {
     await db.withTransactionAsync(async () => {
       for (const w of changed) {
         const v = view(w);
@@ -168,7 +193,7 @@ export default function AttendanceScreen() {
       }
       if (mode === "kg" && price) await setSetting(db, "kg_rate", price);
     });
-    flash(`Đã lưu chấm công ${changed.length} người`);
+    flash(`Đã cập nhật chấm công ${changed.length} người`);
     router.back();
   }
 
@@ -203,6 +228,7 @@ export default function AttendanceScreen() {
         onChange={(v) => {
           setDate(v);
           setDrafts({});
+          setCommon(undefined); // giá vừa gõ chỉ dành cho ngày trước đó
         }}
       />
       {!worker && mode === "kg" && (

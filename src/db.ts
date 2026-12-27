@@ -254,7 +254,17 @@ export type WorkerSum = {
   earned: number;
   paid: number;
   due: number;
+  /** Phần tiền đã đưa dùng để trả công */
+  settled: number;
+  /** Phần đưa vượt tiền công, được trừ dần khi chấm thêm công */
+  advance: number;
 };
+
+/** Tách tiền đã đưa thành phần trả công và phần ứng trước */
+export const split = (earned: number, paid: number) => ({
+  settled: Math.min(paid, earned),
+  advance: Math.max(paid - earned, 0),
+});
 
 /** Công của từng người tại một vườn trong mùa, người tạo sau ở trên */
 export async function getWorkSummary(
@@ -273,8 +283,18 @@ export async function getWorkSummary(
   );
   const map = new Map<number, WorkerSum>();
   const get = (id: number, name: string) => {
-    if (!map.has(id))
-      map.set(id, { id, name, days: 0, kg: 0, earned: 0, paid: 0, due: 0 });
+    if (!map.has(id)) {
+      const zero = {
+        days: 0,
+        kg: 0,
+        earned: 0,
+        paid: 0,
+        due: 0,
+        settled: 0,
+        advance: 0,
+      };
+      map.set(id, { id, name, ...zero });
+    }
     return map.get(id)!;
   };
   const all = await db.getAllAsync<{ id: number; name: string }>(
@@ -288,7 +308,7 @@ export async function getWorkSummary(
   }
   for (const t of paid) get(t.employee_id!, t.employee ?? "").paid += t.amount;
   return [...map.values()]
-    .map((w) => ({ ...w, due: w.earned - w.paid }))
+    .map((w) => ({ ...w, due: w.earned - w.paid, ...split(w.earned, w.paid) }))
     .sort((a, b) => b.id - a.id);
 }
 

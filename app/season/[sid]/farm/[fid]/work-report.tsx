@@ -151,7 +151,7 @@ export default function WorkReport() {
       )}
       {data.list.length > 0 && (
         <Field
-          placeholder="Tìm công theo Tên ..."
+          placeholder="Tìm Công theo tên ..."
           value={search}
           onChangeText={setSearch}
           clearButtonMode="while-editing"

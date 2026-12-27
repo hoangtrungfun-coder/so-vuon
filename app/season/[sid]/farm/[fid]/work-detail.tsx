@@ -92,42 +92,33 @@ export default function WorkDetail() {
           key={w.id}
           title={person(w.name, F.groupTitle)}
           color={color}
-          noSign={noSign}>
-          {type === "earned" &&
-            data.days
-              .filter((a) => a.employee_id === w.id)
-              .map((a) => (
-                <GroupItem key={a.id}>
-                  <Row
-                    label={showWhen(a.work_date)}
-                    amount={pay(a)}
-                    sub={`${a.qty} ${a.type === "day" ? "công" : "kg"} × ${money(a.rate)}`}
-                  />
-                </GroupItem>
-              ))}
-          {type === "paid" && w.advance > 0 && (
-            <GroupItem>
-              {/* Các lần đưa tiền bên dưới gồm cả phần ứng */}
-              <Row
+          noSign={noSign}
+          action={
+            <Btn
+              link
+              label="Xem chi tiết"
+              onPress={() =>
+                router.push(`/season/${sid}/farm/${fid}/work?worker=${w.id}`)
+              }
+            />
+          }>
+          {type === "earned" && <Row label="Tiền công" amount={w.earned} />}
+          {/* {type === "paid" && w.advance > 0 && (
+            <GroupItem> */}
+          {/* Các lần đưa tiền bên dưới gồm cả phần ứng */}
+          {/* <Row
                 label="Đưa thêm, tính là ứng"
                 amount={w.advance}
                 color={C.chi}
-              />
+              /> */}
+          {/* </GroupItem>
+          )} */}
+          {type === "paid" && w.settled > 0 && (
+            <GroupItem>
+              <Row label="Tiền công" amount={w.earned} />
+              <Row label="Đã trả" amount={w.settled} color={C.chi} />
             </GroupItem>
           )}
-          {type === "paid" &&
-            data.paid
-              .filter((t) => t.employee_id === w.id)
-              .map((t) => (
-                <GroupItem key={t.id}>
-                  <Row
-                    label={showWhen(t.occurred_at)}
-                    amount={t.amount}
-                    color={C.chi}
-                    sub={t.note ?? undefined}
-                  />
-                </GroupItem>
-              ))}
           {(type === "due" || type === "advance") && (
             <GroupItem>
               <Row label="Tiền công" amount={w.earned} />
@@ -149,17 +140,6 @@ export default function WorkDetail() {
               )}
             </GroupItem>
           )}
-          <GroupItem>
-            <View style={{ paddingHorizontal: S.lg, paddingVertical: S.tiny }}>
-              <Btn
-                link
-                label="Xem chi tiết"
-                onPress={() =>
-                  router.push(`/season/${sid}/farm/${fid}/work?worker=${w.id}`)
-                }
-              />
-            </View>
-          </GroupItem>
         </Group>
       ))}
     </Screen>

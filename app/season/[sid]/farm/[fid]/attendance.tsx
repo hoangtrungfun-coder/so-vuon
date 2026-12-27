@@ -265,6 +265,14 @@ export default function AttendanceScreen() {
           <Group
             key={w.id}
             title={person(w.name, F.groupTitle)}
+            onTitlePress={
+              !worker
+                ? () =>
+                    router.push(
+                      `/season/${sid}/farm/${fid}/work?worker=${w.id}`,
+                    )
+                : undefined
+            }
             total={pay({ qty: v.amount, rate: v.rate })}>
             <GroupItem>
               <View style={{ padding: S.lg, gap: S.sm }}>
@@ -314,18 +322,6 @@ export default function AttendanceScreen() {
                       />
                     )}
                   </>
-                )}
-                {!worker && (
-                  <Btn
-                    link
-                    label="Xem thông tin về Công"
-                    center
-                    onPress={() =>
-                      router.push(
-                        `/season/${sid}/farm/${fid}/work?worker=${w.id}`,
-                      )
-                    }
-                  />
                 )}
               </View>
             </GroupItem>

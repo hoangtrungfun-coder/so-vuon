@@ -155,6 +155,15 @@ export default function Work() {
           }
         />
       )}
+
+      <Btn
+        label="Chấm công"
+        color={C.coffee}
+        onPress={() =>
+          router.push(`/season/${sid}/farm/${fid}/attendance?worker=${worker}`)
+        }
+      />
+
       <Btn label="Gửi bảng công" onPress={send} />
       {data.days.length === 0 && (
         <Text style={{ fontSize: F.body }}>Chưa chấm công ngày nào.</Text>
@@ -186,14 +195,6 @@ export default function Work() {
           ))}
         </Group>
       )}
-
-      <Btn
-        label="Chấm công"
-        color={C.coffee}
-        onPress={() =>
-          router.push(`/season/${sid}/farm/${fid}/attendance?worker=${worker}`)
-        }
-      />
 
       <Btn label="Xoá Công" danger onPress={remove} />
     </Screen>

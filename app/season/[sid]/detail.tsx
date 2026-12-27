@@ -88,17 +88,19 @@ export default function Detail() {
                   (t) => t.employee ?? "",
                 ).map((w) => (
                   <GroupItem key={w.id}>
-                    <Row label={person(w.name)} amount={w.total} color={color}>
-                      <Btn
-                        link
-                        label="Xem chi tiết"
-                        onPress={() =>
-                          router.push(
-                            `/season/${sid}/labor?worker=${w.id}${farm ? `&farm=${farm}` : ""}`,
-                          )
-                        }
-                      />
-                    </Row>
+                    <Row
+                      label={
+                        <>
+                          {person(w.name)} <>›</>
+                        </>
+                      }
+                      amount={w.total}
+                      color={color}
+                      onPress={() =>
+                        router.push(
+                          `/season/${sid}/labor?worker=${w.id}${farm ? `&farm=${farm}` : ""}`,
+                        )
+                      }></Row>
                   </GroupItem>
                 ))
               : g.items.map((t) => (

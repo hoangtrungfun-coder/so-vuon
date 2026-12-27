@@ -493,6 +493,7 @@ export function groupBy<T extends { amount: number }>(
 /** Khung cho một nhóm: tiêu đề có tổng tiền, các dòng cách nhau bằng đường kẻ */
 export function Group({
   title,
+  onTitlePress,
   total,
   color,
   noSign,
@@ -502,6 +503,7 @@ export function Group({
   /** Nút nhỏ ở góc phải tiêu đề */
   action?: ReactNode;
   title: ReactNode;
+  onTitlePress?: () => void;
   total?: number;
   color?: string;
   /** Không thêm dấu +/− trước số tiền */
@@ -515,7 +517,17 @@ export function Group({
           s.groupHead,
           !!action && { alignItems: "center", paddingVertical: S.xxs },
         ]}>
-        <Text style={s.groupTitle}>{title}</Text>
+        {onTitlePress ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={onTitlePress}
+            hitSlop={8}>
+            <Text style={[s.groupTitle, { color: C.coffee }]}>{title} ›</Text>
+          </Pressable>
+        ) : (
+          <Text style={s.groupTitle}>{title}</Text>
+        )}
+
         {!!total && (
           <Text style={[s.groupTitle, { flex: 0, color }]}>
             {signed(total, color, noSign)}

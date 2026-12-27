@@ -62,21 +62,23 @@ export default function FarmHome() {
         return true;
       }}>
       <Btn
-        label="－ Chi"
-        color={C.chi}
         big
-        onPress={() => router.push(`${base}/pick?type=expense`)}
-      />
-      <Btn
-        label="＋ Thu"
-        color={C.thu}
-        big
-        onPress={() => router.push(`${base}/pick?type=income`)}
-      />
-      <Btn
         label={person("Công", F.button)}
         onPress={() => router.push(`${base}/work-report`)}
       />
+      <Btn
+        big
+        label="－ Chi"
+        color={C.chi}
+        onPress={() => router.push(`${base}/pick?type=expense`)}
+      />
+      <Btn
+        big
+        label="＋ Thu"
+        color={C.thu}
+        onPress={() => router.push(`${base}/pick?type=income`)}
+      />
+
       {/* <Btn
         label="Báo cáo vườn"
         onPress={() => router.push(`/season/${sid}/report?farm=${fid}`)}

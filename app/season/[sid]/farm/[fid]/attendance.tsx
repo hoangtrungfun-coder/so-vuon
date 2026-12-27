@@ -318,7 +318,7 @@ export default function AttendanceScreen() {
             label={mode === "day" ? "Tổng số công" : "Tổng số kg"}
             value={String(totalQty)}
           />
-          <Row label="Tiền công" amount={total} />
+          <Row label="Tổng tiền công" amount={total} />
         </Group>
       )}
       <Btn

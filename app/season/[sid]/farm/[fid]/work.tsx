@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Alert, Text } from "react-native";
+import { Alert, Share, Text } from "react-native";
 import {
   Attendance,
   getSeasons,
@@ -10,7 +10,7 @@ import {
   useQuery,
   Worker,
 } from "../../../../../src/db";
-import { money, showWhen } from "../../../../../src/format";
+import { money, showDate, showWhen } from "../../../../../src/format";
 import {
   F,
   flash,
@@ -33,6 +33,10 @@ export default function Work() {
       person: await d.getFirstAsync<Worker>(
         "SELECT * FROM employees WHERE id=?",
         worker!,
+      ),
+      farm: await d.getFirstAsync<{ name: string }>(
+        "SELECT name FROM farms WHERE id=?",
+        fid,
       ),
       labor: await d.getFirstAsync<{ id: number }>(
         "SELECT id FROM categories WHERE is_labor=1",
@@ -70,6 +74,32 @@ export default function Work() {
     router.back();
   }
 
+  // Tin nhắn chữ để gửi qua Zalo, SMS... cho người làm đối chiếu
+  function send() {
+    const lines = [
+      `Bảng công của ${data!.person?.name}`,
+      `${data!.season?.name}, vườn ${data!.farm?.name}`,
+      "",
+      ...[...data!.days]
+        .reverse()
+        .map(
+          (a) =>
+            `${showDate(a.work_date)}: ${a.qty} ${a.type === "day" ? "công" : "kg"} × ${money(a.rate)} = ${money(pay(a))}`,
+        ),
+      "",
+      `Tiền công: ${money(earned)}`,
+      ...[...data!.paid]
+        .reverse()
+        .map(
+          (t) =>
+            `Đã trả ${showDate(t.occurred_at.slice(0, 10))}: ${money(t.amount)}`,
+        ),
+      `Tổng đã trả: ${money(paid)}`,
+      due < 0 ? `Đã ứng: ${money(-due)}` : `Còn phải trả: ${money(due)}`,
+    ];
+    Share.share({ message: lines.join("\n") });
+  }
+
   return (
     <Screen
       onRename={async (value) => {
@@ -95,15 +125,17 @@ export default function Work() {
         />
         <Row label="Đã trả" amount={paid} color={C.chi} />
         {due < 0 && <Row label="↳ Đã ứng" amount={-due} color={C.chi} noSign />}
-        <Row label="Còn phải trả" amount={Math.max(due, 0)} color={C.green} />
         <Row
           label="Còn phải trả"
-          amount={due}
+          amount={Math.max(due, 0)}
           color={C.green}
-          onAmountPress={() =>
-            router.push(
-              `/season/${sid}/farm/${fid}/entry?cat=${data.labor!.id}&worker=${worker}&amount=${due}&from=due`,
-            )
+          onAmountPress={
+            due > 0 && data.labor
+              ? () =>
+                  router.push(
+                    `/season/${sid}/farm/${fid}/entry?cat=${data.labor!.id}&worker=${worker}&amount=${due}&from=due`,
+                  )
+              : undefined
           }
         />
       </Group>
@@ -120,6 +152,7 @@ export default function Work() {
           }
         />
       )}
+      <Btn label="Gửi bảng công" onPress={send} />
       {data.days.length === 0 && (
         <Text style={{ fontSize: F.body }}>Chưa chấm công ngày nào.</Text>
       )}

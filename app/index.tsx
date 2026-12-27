@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
+import { needsBackup } from "../src/backup";
 import { checkSeasonDates, getSeasons, useQuery } from "../src/db";
 import { today } from "../src/format";
 import { Actions, Btn, C, DateField, Screen } from "../src/ui";
@@ -11,6 +12,7 @@ let booted = false;
 export default function Seasons() {
   const db = useSQLiteContext();
   const [seasons, reload] = useQuery(getSeasons);
+  const [remind] = useQuery(needsBackup);
   const [start, setStart] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const open = seasons?.find((s) => !s.end_date);
@@ -41,6 +43,12 @@ export default function Seasons() {
   if (!seasons) return null;
   return (
     <Screen title="Sổ Vườn Cà Phê" back={false}>
+      {remind && (
+        <Btn
+          label="⚠️ Nên sao lưu dữ liệu"
+          onPress={() => router.push("/settings")}
+        />
+      )}
       {!open &&
         (start === null ? (
           <Btn

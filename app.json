@@ -27,7 +27,8 @@
       "expo-sqlite",
       "expo-status-bar",
       "@react-native-community/datetimepicker",
-      "expo-font"
+      "expo-font",
+      "expo-sharing"
     ],
     "scheme": "sovuon"
   }

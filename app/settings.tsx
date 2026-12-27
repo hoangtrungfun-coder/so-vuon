@@ -2,6 +2,8 @@ import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
+import { exportBackup, pickBackup, restoreBackup } from "../src/backup";
+import { showDate } from "../src/format";
 import { Farm, migrate, setSetting, useQuery } from "../src/db";
 import {
   applyTheme,
@@ -44,6 +46,53 @@ export default function Settings() {
     Alert.alert("Đã lưu");
   }
 
+  const [last, reloadLast] = useQuery((d) =>
+    d.getFirstAsync<{ value: string }>(
+      "SELECT value FROM settings WHERE key = 'last_backup'",
+    ),
+  );
+
+  async function backup() {
+    try {
+      await exportBackup(db);
+      reloadLast();
+    } catch (e) {
+      Alert.alert("Chưa sao lưu được", String(e));
+    }
+  }
+
+  async function restore() {
+    try {
+      const data = await pickBackup(db);
+      if (!data) return;
+      confirm(
+        "Khôi phục dữ liệu?",
+        `Toàn bộ dữ liệu hiện tại sẽ được thay bằng bản sao lưu ngày ${showDate(data.date)}.`,
+        async () => {
+          try {
+            await restoreBackup(db, data);
+            const saved = await db.getFirstAsync<{ value: string }>(
+              "SELECT value FROM settings WHERE key = 'theme'",
+            );
+            applyTheme(saved?.value);
+            router.dismissTo("/");
+            Alert.alert("Đã khôi phục dữ liệu");
+          } catch (e) {
+            Alert.alert(
+              "Chưa khôi phục được, dữ liệu cũ vẫn giữ nguyên",
+              String(e),
+            );
+          }
+        },
+      );
+    } catch (e) {
+      Alert.alert(
+        "Chưa khôi phục được",
+        e instanceof Error ? e.message : String(e),
+      );
+    }
+  }
+
   const reset = () =>
     confirm("Xoá toàn bộ dữ liệu?", "Không thể lấy lại.", async () => {
       // Xoá bảng con trước, rồi tạo lại như lần mở đầu tiên
@@ -59,6 +108,16 @@ export default function Settings() {
 
   return (
     <Screen title="Cài đặt">
+      <Text style={{ fontSize: F.heading, fontWeight: "700", color: C.ink }}>
+        Sao lưu dữ liệu
+      </Text>
+      <Text style={{ fontSize: F.body, color: C.soft }}>
+        {last
+          ? `Sao lưu gần nhất: ${showDate(last.value)}`
+          : "Chưa sao lưu lần nào"}
+      </Text>
+      <Btn label="Sao lưu dữ liệu" color={C.coffee} big onPress={backup} />
+      <Btn label="Khôi phục từ tệp" onPress={restore} />
       {farms?.map((f) => (
         <Field
           key={f.id}

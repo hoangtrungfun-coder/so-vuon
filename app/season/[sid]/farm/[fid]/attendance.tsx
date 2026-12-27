@@ -33,7 +33,6 @@ type Draft = { qty?: string; rate?: string };
 const digits = (v: string) => v.replace(/\D/g, "").slice(0, 9);
 const grouped = (v: string) => (v ? money(Number(v)).slice(0, -1) : "");
 const CHOICES = [
-  { value: 0, label: "Nghỉ" },
   { value: 1, label: "1 công" },
   { value: 0.5, label: "½ công" },
 ];
@@ -250,14 +249,13 @@ export default function AttendanceScreen() {
                         <View key={c.value} style={{ flex: 1 }}>
                           <Btn
                             label={c.label}
-                            color={
-                              v.amount !== c.value
-                                ? undefined
-                                : c.value === 0
-                                  ? C.silver
-                                  : C.coffee
+                            color={v.amount === c.value ? C.coffee : undefined}
+                            // Bấm lại nút đang chọn là tắt, tức nghỉ
+                            onPress={() =>
+                              edit(w.id, {
+                                qty: String(v.amount === c.value ? 0 : c.value),
+                              })
                             }
-                            onPress={() => edit(w.id, { qty: String(c.value) })}
                           />
                         </View>
                       ))}

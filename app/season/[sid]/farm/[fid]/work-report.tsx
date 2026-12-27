@@ -9,6 +9,7 @@ import {
   useIds,
   useQuery,
 } from "../../../../../src/db";
+import { plain } from "../../../../../src/format";
 import {
   F,
   S,
@@ -22,12 +23,15 @@ import {
   Screen,
   person,
   farmName,
+  Icon,
 } from "../../../../../src/ui";
 
 export default function WorkReport() {
   const { sid, fid } = useIds();
   const db = useSQLiteContext();
   const [name, setName] = useState<string | null>(null);
+  // null: ô tìm đang đóng
+  const [search, setSearch] = useState<string | null>(null);
   const [data, reload] = useQuery(
     async (d) => ({
       season: (await getSeasons(d)).find((s) => s.id === sid),
@@ -45,6 +49,9 @@ export default function WorkReport() {
   if (!data) return null;
   const days = data.list.reduce((s, w) => s + w.days, 0);
   const kg = data.list.reduce((s, w) => s + w.kg, 0);
+  // Tìm không cần gõ dấu
+  const key = plain(search?.trim() ?? "");
+  const shown = data.list.filter((w) => plain(w.name).includes(key));
   async function addWorker() {
     if (!name?.trim()) return Alert.alert("Nhập tên Công");
     await db.runAsync("INSERT INTO employees (name) VALUES (?)", name.trim());
@@ -145,7 +152,36 @@ export default function WorkReport() {
           * Ấn vào số tiền còn phải trả để chi trả cho số tiền đó.
         </Text>
       )}
-      {data.list.map((w) => (
+      {data.list.length > 0 &&
+        (search === null ? (
+          <Btn
+            label={
+              <>
+                <Icon name="search" size={F.button} /> Tìm Công
+              </>
+            }
+            onPress={() => setSearch("")}
+          />
+        ) : (
+          <>
+            <Field
+              label="Tên người làm"
+              value={search}
+              onChangeText={setSearch}
+              autoFocus
+            />
+            <Btn
+              link
+              label="Đóng tìm kiếm"
+              center
+              onPress={() => setSearch(null)}
+            />
+          </>
+        ))}
+      {search !== null && shown.length === 0 && (
+        <Text style={{ fontSize: F.body }}>Không tìm thấy.</Text>
+      )}
+      {shown.map((w) => (
         <Group
           key={w.id}
           title={person(w.name, F.groupTitle)}
@@ -157,14 +193,21 @@ export default function WorkReport() {
             />
           }>
           <GroupItem>
+            <Row label="Tiền công" amount={w.earned} />
+          </GroupItem>
+          <GroupItem>
+            <Row label="Đã trả" amount={w.paid} color={C.chi} />
+          </GroupItem>
+          {w.due < 0 && (
+            <GroupItem>
+              <Row label="↳ Đã ứng" amount={-w.due} color={C.chi} noSign />
+            </GroupItem>
+          )}
+          <GroupItem>
             <Row
-              label={w.due < 0 ? "Đã ứng" : "Còn phải trả"}
-              sub={[w.days > 0 && `${w.days} công`, w.kg > 0 && `${w.kg} kg`]
-                .filter(Boolean)
-                .join(", ")}
-              amount={Math.abs(w.due)}
-              color={w.due < 0 ? C.chi : C.green}
-              noSign
+              label="Còn phải trả"
+              amount={Math.max(w.due, 0)}
+              color={C.green}
               onAmountPress={
                 w.due > 0 && data.labor
                   ? () =>

@@ -1,17 +1,15 @@
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 import { exportBackup, pickBackup, restoreBackup } from "../src/backup";
 import { showDate } from "../src/format";
-import { Farm, migrate, setSetting, useQuery } from "../src/db";
+import { migrate, setSetting, useQuery } from "../src/db";
 import {
   applyTheme,
   Btn,
   C,
   confirm,
   F,
-  Field,
   R,
   S,
   Screen,
@@ -22,30 +20,11 @@ import {
 
 export default function Settings() {
   const db = useSQLiteContext();
-  const [farms, reload] = useQuery((d) =>
-    d.getAllAsync<Farm>("SELECT id, name FROM farms ORDER BY id"),
-  );
   const theme = useTheme();
   const pickTheme = async (id: ThemeId) => {
     await setSetting(db, "theme", id);
     applyTheme(id);
   };
-  const [edits, setEdits] = useState<Record<number, string>>({});
-
-  async function save() {
-    for (const [id, name] of Object.entries(edits)) {
-      if (name.trim())
-        await db.runAsync(
-          "UPDATE farms SET name=? WHERE id=?",
-          name.trim(),
-          Number(id),
-        );
-    }
-    setEdits({});
-    reload();
-    Alert.alert("Đã lưu");
-  }
-
   const [last, reloadLast] = useQuery((d) =>
     d.getFirstAsync<{ value: string }>(
       "SELECT value FROM settings WHERE key = 'last_backup'",
@@ -118,15 +97,6 @@ export default function Settings() {
       </Text>
       <Btn label="Sao lưu dữ liệu" color={C.coffee} big onPress={backup} />
       <Btn label="Khôi phục từ tệp" onPress={restore} />
-      {farms?.map((f) => (
-        <Field
-          key={f.id}
-          label="Tên vườn"
-          value={edits[f.id] ?? f.name}
-          onChangeText={(v) => setEdits({ ...edits, [f.id]: v })}
-        />
-      ))}
-      <Btn label="Lưu tên vườn" onPress={save} />
       <Text style={{ fontSize: F.heading, fontWeight: "700", color: C.ink }}>
         Giao diện màu
       </Text>

@@ -73,7 +73,8 @@ export default function Pick() {
   const [list, reload] = useQuery(
     (d) =>
       d.getAllAsync<Category>(
-        "SELECT * FROM categories WHERE type=? ORDER BY id",
+        // Chi công đi qua mục Công, không hiện ở đây
+        "SELECT * FROM categories WHERE type=? AND is_labor=0 ORDER BY id",
         type,
       ),
     [type],
@@ -109,6 +110,9 @@ export default function Pick() {
       n,
     );
     setName(null);
+    if (c?.is_labor) {
+      return Alert.alert("Chi công nằm ở nút Công của màn hình vườn.");
+    }
     if (c) go(c.id, c.is_labor);
   }
 

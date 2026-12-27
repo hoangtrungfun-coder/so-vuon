@@ -21,6 +21,7 @@ import {
   Screen,
   person,
   Icon,
+  S,
 } from "../../../../../src/ui";
 
 export default function FarmHome() {
@@ -66,18 +67,24 @@ export default function FarmHome() {
         label={person("Công", F.button)}
         onPress={() => router.push(`${base}/work-report`)}
       />
-      <Btn
-        big
-        label="－ Chi"
-        color={C.chi}
-        onPress={() => router.push(`${base}/pick?type=expense`)}
-      />
-      <Btn
-        big
-        label="＋ Thu"
-        color={C.thu}
-        onPress={() => router.push(`${base}/pick?type=income`)}
-      />
+      <View style={{ flexDirection: "row", gap: S.md }}>
+        <View style={{ flex: 2 }}>
+          <Btn
+            big
+            label="－ Chi"
+            color={C.chi}
+            onPress={() => router.push(`${base}/pick?type=expense`)}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Btn
+            big
+            label="＋ Thu"
+            color={C.thu}
+            onPress={() => router.push(`${base}/pick?type=income`)}
+          />
+        </View>
+      </View>
 
       {/* <Btn
         label="Báo cáo vườn"

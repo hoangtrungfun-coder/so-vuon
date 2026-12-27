@@ -6,6 +6,7 @@ import {
   Category,
   getSeasons,
   getTx,
+  getWorkSummary,
   saveTx,
   useIds,
   useQuery,
@@ -49,6 +50,11 @@ export default function Entry() {
       return {
         old,
         workerId,
+        // Số còn nợ người này tại vườn, chưa tính khoản đang sửa
+        due: workerId
+          ? ((await getWorkSummary(d, sid, fid)).find((w) => w.id === workerId)
+              ?.due ?? 0) + (old?.amount ?? 0)
+          : 0,
         season: (await getSeasons(d)).find((s) => s.id === sid)!,
         category: (await d.getFirstAsync<Category>(
           "SELECT * FROM categories WHERE id=?",
@@ -85,6 +91,22 @@ export default function Entry() {
         `Bạn chọn ${showDate(day)}. Mùa vụ này nhận ngày từ ${showDate(season.start_date)} đến ${showDate(season.end_date ?? today())}.`,
       );
     }
+    // Trả nhiều hơn số nợ thì hỏi lại. Sửa khoản cũ mà không tăng tiền thì thôi
+    const over =
+      !!data!.workerId &&
+      n > Math.max(data!.due, 0) &&
+      !(old && n <= old.amount);
+    if (over) {
+      return confirm(
+        "Ghi ứng trước?",
+        "Số tiền nhập nhiều hơn số tiền còn phải trả, ghi phần dư là ứng trước.",
+        () => write(n),
+      );
+    }
+    await write(n);
+  }
+
+  async function write(n: number) {
     if (saving.current) return; // chống bấm Lưu hai lần
     saving.current = true;
     try {

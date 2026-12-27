@@ -142,7 +142,7 @@ export default function Work() {
 
       {!!data.labor && (
         <Btn
-          label="Trả công"
+          label="Trả / ứng công"
           color={C.chi}
           big
           onPress={() =>

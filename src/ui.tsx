@@ -164,6 +164,7 @@ type IconProps = { size: number; color: string };
 const ICONS = {
   worker: (p: IconProps) => <Ionicons name="person" {...p} />,
   farm: (p: IconProps) => <Text style={{ fontSize: p.size }}>🌳</Text>,
+  search: (p: IconProps) => <Ionicons name="search" {...p} />,
 };
 export type IconName = keyof typeof ICONS;
 

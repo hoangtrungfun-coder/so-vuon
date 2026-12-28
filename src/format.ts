@@ -43,3 +43,19 @@ export const plain = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/gi, "d")
     .toLowerCase();
+
+/** Tìm theo ngày: "24", "24-12", "24/12" hoặc "24/12/2026" */
+export function matchDate(iso: string, query: string) {
+  const parts = query
+    .split(/[-/.\s]+/)
+    .filter(Boolean)
+    .map(Number);
+  const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
+  const [d, m, y] = parts;
+  return (
+    parts.length === 0 ||
+    (day === d &&
+      (m === undefined || month === m) &&
+      (y === undefined || year === y || year % 100 === y))
+  );
+}

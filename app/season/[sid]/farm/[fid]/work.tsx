@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Alert, Share, Text } from "react-native";
@@ -11,7 +12,12 @@ import {
   useQuery,
   Worker,
 } from "../../../../../src/db";
-import { money, showDate, showWhen } from "../../../../../src/format";
+import {
+  matchDate,
+  money,
+  showDate,
+  showWhen,
+} from "../../../../../src/format";
 import {
   F,
   flash,
@@ -22,6 +28,8 @@ import {
   Row,
   Screen,
   Icon,
+  Field,
+  ShowMore,
 } from "../../../../../src/ui";
 
 /** Công của một người tại vườn đang xem trong mùa vụ */
@@ -53,6 +61,7 @@ export default function Work() {
     }),
     [sid, fid, worker],
   );
+  const [search, setSearch] = useState("");
   if (!data) return null;
 
   const sum = (type: "day" | "kg") =>
@@ -61,6 +70,22 @@ export default function Work() {
   const paid = data.paid.reduce((s, t) => s + t.amount, 0);
   const due = earned - paid;
   const { settled, advance } = split(earned, paid);
+
+  // Tiền đưa trước được tính vào tiền công trước, hết tiền công thì phần dư là ứng
+  let left = earned;
+  const parts = [...data.paid].reverse().map((t) => {
+    const settled = Math.min(t.amount, left);
+    left -= settled;
+    return { ...t, settled, advance: t.amount - settled };
+  });
+  parts.reverse(); // mới nhất ở trên
+  // Chỉ lọc danh sách, các số tổng vẫn tính trên toàn bộ
+  const days = data.days.filter((a) => matchDate(a.work_date, search));
+  const found = parts.filter((t) => matchDate(t.occurred_at, search));
+  const tables = [
+    { title: "Đã trả", total: settled, key: "settled" as const },
+    { title: "Đã ứng", total: advance, key: "advance" as const },
+  ];
 
   async function remove() {
     // Kiểm tra mọi mùa vụ và mọi vườn
@@ -168,33 +193,64 @@ export default function Work() {
       {data.days.length === 0 && (
         <Text style={{ fontSize: F.body }}>Chưa chấm công ngày nào.</Text>
       )}
-      {data.days.length > 0 && (
+      {data.days.length + data.paid.length > 0 && (
+        <Field
+          placeholder="Tìm theo ngày, ví dụ 24-12"
+          value={search}
+          onChangeText={setSearch}
+          keyboardType="numbers-and-punctuation"
+          clearButtonMode="while-editing"
+        />
+      )}
+      {search !== "" && days.length + found.length === 0 && (
+        <Text style={{ fontSize: F.body }}>Không tìm thấy ngày này.</Text>
+      )}
+      {days.length > 0 && (
         <Group title="Ngày công">
-          {data.days.map((a) => (
-            <GroupItem key={a.id}>
-              <Row
-                label={showWhen(a.work_date)}
-                amount={pay(a)}
-                sub={`${a.type === "day" ? `${a.qty} công` : `${a.qty} kg`} × ${money(a.rate)}`}
-              />
-            </GroupItem>
-          ))}
+          {/* key đổi theo từ khoá để danh sách thu về 5 dòng */}
+          <ShowMore key={search} items={days}>
+            {(a) => (
+              <GroupItem key={a.id}>
+                <Row
+                  label={showWhen(a.work_date)}
+                  amount={pay(a)}
+                  sub={`${a.type === "day" ? `${a.qty} công` : `${a.qty} kg`} × ${money(a.rate)}`}
+                />
+              </GroupItem>
+            )}
+          </ShowMore>
         </Group>
       )}
-      {data.paid.length > 0 && (
-        <Group title="Đã trả">
-          {data.paid.map((t) => (
-            <GroupItem key={t.id}>
-              <Row
-                label={showWhen(t.occurred_at)}
-                amount={t.amount}
-                color={C.chi}
-                sub={t.note ?? undefined}
-              />
-            </GroupItem>
-          ))}
-        </Group>
-      )}
+      {tables
+        .filter((table) => found.some((t) => t[table.key] > 0))
+        .map((table) => (
+          <Group
+            key={table.key}
+            title={table.title}
+            total={table.total}
+            color={C.chi}>
+            <ShowMore
+              key={search}
+              items={found.filter((t) => t[table.key] > 0)}>
+              {(t) => (
+                <GroupItem key={t.id}>
+                  <Row
+                    label={showWhen(t.occurred_at)}
+                    amount={t[table.key]}
+                    color={C.chi}
+                    sub={t.note ?? undefined}
+                    // Mở đúng lần đưa tiền để sửa hoặc xoá
+                    onPress={() =>
+                      router.push(
+                        `/season/${sid}/farm/${fid}/entry?tx=${t.id}&from=work`,
+                      )
+                    }
+                  />
+                </GroupItem>
+              )}
+            </ShowMore>
+          </Group>
+        ))}
 
       <Btn label="Xoá Công" danger onPress={remove} />
     </Screen>

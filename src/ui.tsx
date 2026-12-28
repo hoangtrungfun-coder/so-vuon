@@ -656,6 +656,31 @@ export function Actions({
   );
 }
 
+/** Hiện 5 dòng đầu, mỗi lần bấm "Xem thêm" hiện thêm 10 dòng */
+export function ShowMore<T>({
+  items,
+  children,
+}: {
+  items: T[];
+  children: (item: T) => ReactNode;
+}) {
+  const [count, setCount] = useState(5);
+  const rest = items.length - count;
+  return (
+    <>
+      {items.slice(0, count).map(children)}
+      {rest > 0 && (
+        <Btn
+          link
+          center
+          label={`Xem thêm (${rest})`}
+          onPress={() => setCount(count + 10)}
+        />
+      )}
+    </>
+  );
+}
+
 export const confirm = (title: string, message: string, ok: () => void) =>
   Alert.alert(title, message, [
     { text: "Không", style: "cancel" },
